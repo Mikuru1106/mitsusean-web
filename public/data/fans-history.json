@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T04:55:22.383Z",
+  "updatedAt": "2026-12-23T06:54:29.129Z",
   "snapshots": [
     {
       "date": "2026-09-01",
@@ -942,12 +942,12 @@
     },
     {
       "date": "2026-12-23",
-      "followers": 223702,
+      "followers": 223719,
       "views": null,
       "likes": null,
       "videos": 100,
-      "rate1": 58,
-      "rate7": 1831
+      "rate1": 75,
+      "rate7": 1848
     }
   ],
   "historyStart": "2026-09-01"
