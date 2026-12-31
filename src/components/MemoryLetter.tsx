@@ -105,7 +105,7 @@ export default function MemoryLetter(props: LetterProps) {
           <p>或许是因为一首歌，<br />一段视频，或是某个偶然的瞬间，<br />我们在这里相遇了。</p>
           <p>希望下一次见面的时候，<br />你也在做着<span className="letter-highlight">自己喜欢的事情</span>。</p>
           <p className="letter-goodbye">那么，下次再见啦。</p>
-          <div className="letter-signature"><span aria-hidden="true">♡</span> MITSUSEAN FAN SITE</div>
+          <div className="letter-signature"><span aria-hidden="true">♡</span> FOR MITSUSEAN</div>
         </div>
         <Keepsake {...props} />
         <svg className="letter-flight" aria-hidden="true" fill="none" viewBox="0 0 220 100" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.3">

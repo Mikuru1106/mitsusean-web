@@ -151,12 +151,45 @@ export default function PosterPlayer() {
   useEffect(() => {
     const player = audio.current!;
     player.volume = 0.1;
+    const retry = new AbortController();
+    const stopRetry = () => retry.abort();
+    const onGesture = (event: MouseEvent | KeyboardEvent) => {
+      if (event instanceof KeyboardEvent && (event.repeat || event.metaKey || event.ctrlKey ||
+          event.altKey || ['Escape', 'Tab', 'Shift', 'Alt', 'Control', 'Meta'].includes(event.key))) return;
+      if (event.target instanceof Element &&
+          event.target.closest('.poster-controls, .fan-slide, .fan-card, .ga-player, dialog[open] iframe')) {
+        stopRetry();
+        return;
+      }
+      if (player.paused) tryStart();
+    };
+    function tryStart() {
+      if (retry.signal.aborted) return;
+      void player.play().catch((err: unknown) => {
+        if (retry.signal.aborted) return;
+        if (err instanceof DOMException && err.name === 'NotAllowedError') {
+          // 浏览器要求用户操作时再试，播放成功或暂停后不再监听。
+          const options = { capture: true, signal: retry.signal };
+          document.addEventListener('click', onGesture, options);
+          document.addEventListener('keydown', onGesture, options);
+        } else {
+          stopRetry();
+          if (!(err instanceof DOMException && err.name === 'AbortError')) setError(true);
+        }
+      });
+    }
+    player.addEventListener('playing', stopRetry, { signal: retry.signal });
+    player.addEventListener('pause', stopRetry, { signal: retry.signal });
+    // 开发模式会立即清理第一次挂载，避免触发两次播放。
+    queueMicrotask(tryStart);
+
     // 让小屋与首页共用一个播放焦点。
     const onPlay = (e: Event) => {
       if (e.target instanceof HTMLAudioElement && e.target.closest('#about')) player.pause();
     };
     document.addEventListener('play', onPlay, true);
     return () => {
+      stopRetry();
       document.removeEventListener('play', onPlay, true);
       player.pause();
       if (analyser.current) void (analyser.current.context as AudioContext).close();
@@ -175,21 +208,13 @@ export default function PosterPlayer() {
       setIdx(index);
       player.src = src;
     }
-    // 仅在首次主动播放时接入站内音频，浏览器不支持 Web Audio 时仍可播放。
-    if (!analyser.current && window.AudioContext) {
-      try {
-        const ctx = new AudioContext();
-        const node = ctx.createAnalyser();
-        node.fftSize = 128;
-        ctx.createMediaElementSource(player).connect(node).connect(ctx.destination);
-        analyser.current = node;
-      } catch { /* 保留原生音频输出 */ }
+    if (analyser.current?.context.state === 'suspended') {
+      void (analyser.current.context as AudioContext).resume().catch(() => {});
     }
-    if (analyser.current?.context.state === 'suspended') void (analyser.current.context as AudioContext).resume();
     try {
       await player.play();
     } catch (e) {
-      if (!(e instanceof DOMException && e.name === 'AbortError')) setError(true);
+      if (!(e instanceof DOMException && ['AbortError', 'NotAllowedError'].includes(e.name))) setError(true);
     }
   };
   const skip = (step: number) => void play((idx + step + tracks.length) % tracks.length);
@@ -255,7 +280,22 @@ export default function PosterPlayer() {
     <div className="poster-player-slot">
       {/* 放大时只切换操作面板，音频和播放位置保持不变。 */}
       <audio ref={audio} src={tracks[0].audioSrc} preload="metadata" muted={muted}
-        onPlaying={() => {
+        onPlaying={event => {
+          // 先确认原生音频已播放。挂起中的 Web Audio 不能接管输出，否则有进度却没声音。
+          if (!analyser.current && window.AudioContext) {
+            let ctx: AudioContext | undefined;
+            try {
+              ctx = new AudioContext();
+              if (ctx.state === 'running') {
+                const node = ctx.createAnalyser();
+                node.fftSize = 128;
+                ctx.createMediaElementSource(event.currentTarget).connect(node).connect(ctx.destination);
+                analyser.current = node;
+              } else {
+                void ctx.close();
+              }
+            } catch { void ctx?.close(); }
+          }
           setPlaying(true);
           document.querySelector<HTMLAudioElement>('#about audio')?.pause();
         }}

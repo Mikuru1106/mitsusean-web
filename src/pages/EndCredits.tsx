@@ -25,7 +25,7 @@ export default function EndCredits({ onFinish }: { onFinish: () => void }) {
       <div className="credits-aperture">
         <div className="credits-roll">
           <header>
-            <p>MITSUSEAN FAN SITE</p>
+            <p>FOR MITSUSEAN</p>
             <h1 id="credits-title">制作名单</h1>
             <h2>特别鸣谢<span lang="en">AI MODELS</span></h2>
           </header>

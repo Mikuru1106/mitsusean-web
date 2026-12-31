@@ -33,13 +33,14 @@ const illustrations: Creation[] = [
   { id: 'maid-sheet', title: '犬耳褪色者 · 角色三视图', cover: maidSheet, ratio: 2.1 },
 ].map(item => ({ ...item, kind: 'image', credit: 'AI 生成' }));
 
-// 只收录核对过的粉丝投稿（B 站 UID 17385659），与小安本人的翻唱分开。
+// 这四条投稿的作者均为 B 站 UID 17385659，按站长指定的昵称署名。
+const clipAuthor = '@知辰';
 const clips: Creation[] = [
-  ...songs.filter(song => song.category === '歌回切片').map(song => ({ ...song, ratio: 16 / 9 })),
+  ...songs.filter(song => ['BV1cxVf6qEzw', 'BV1bY3m6LEDh'].includes(song.bvid))
+    .map(song => ({ ...song, ratio: 16 / 9 })),
   {
     bvid: 'BV18znu6FEuM',
     title: '【水聖安】Numb Little Bug',
-    category: '粉丝剪辑',
     ratio: 1.5,
     thumbnail: 'https://i2.hdslb.com/bfs/archive/bc5ba9fb5f086753c7ee41663f774be716dbb79e.jpg',
     date: '2026-10-18',
@@ -47,19 +48,18 @@ const clips: Creation[] = [
   {
     bvid: 'BV1YD9uBmELm',
     title: '【水聖安|切片】极其温柔又治愈的小安',
-    category: '直播切片',
     ratio: 16 / 9,
     thumbnail: 'https://i0.hdslb.com/bfs/archive/e77edf3ae1bbc95310dc8774057e61daeeaa9a9d.jpg',
     date: '2026-04-04',
   },
 ]
   .sort((a, b) => b.date.localeCompare(a.date))
-  .map(({ bvid, title, category, thumbnail, date, ratio }) => ({
+  .map(({ bvid, title, thumbnail, date, ratio }) => ({
     id: bvid,
     kind: 'video',
     bvid,
     title,
-    credit: category,
+    credit: clipAuthor,
     cover: thumbnail,
     ratio,
     url: `https://www.bilibili.com/video/${bvid}/`,
