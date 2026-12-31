@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigationType } from 'react-router-dom';
 import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiX } from 'react-icons/fi';
 import { SiBilibili, SiOsu } from 'react-icons/si';
 import MemoryLetter from '../components/MemoryLetter';
+import { VideoLetter } from '../components/VideoLetter';
 import { asset } from '../lib/asset';
 import { Playfield, ProfileScore, StartTransition } from './AboutArt';
 import EndCredits from './EndCredits';
@@ -138,8 +139,9 @@ export default function About() {
 
 function AboutStory({ afterCredits }: { afterCredits: boolean }) {
   const [showCertificate, setShowCertificate] = useState(false);
+  const [videoTrigger, setVideoTrigger] = useState<HTMLButtonElement | null>(null);
   const root = useRef<HTMLDivElement>(null);
-  const stage = useStoryMotion(root, showCertificate);
+  const stage = useStoryMotion(root, showCertificate || !!videoTrigger);
 
   useLayoutEffect(() => {
     const title = document.title;
@@ -160,10 +162,11 @@ function AboutStory({ afterCredits }: { afterCredits: boolean }) {
       <Achievements open={() => setShowCertificate(true)} />
       <section className="zc-letter" aria-labelledby="letter-title">
         <Chapter n="03" title="LETTER" />
-        <MemoryLetter />
+        <MemoryLetter onPlay={setVideoTrigger} />
         <Link className="zc-home" to="/#hero"><FiArrowLeft />返回首页</Link>
       </section>
       {showCertificate && <Certificate close={() => setShowCertificate(false)} />}
+      {videoTrigger && <VideoLetter trigger={videoTrigger} close={() => setVideoTrigger(null)} />}
     </>}
   </div>;
 }

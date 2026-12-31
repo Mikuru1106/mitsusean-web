@@ -26,3 +26,22 @@
   0%, 15%, 30%, 100% { transform: scale(.36); opacity: 0; }
   8%, 21% { transform: scale(1); opacity: 1; }
 }
+.mail-recording {
+  width: min(100%, 64rem, calc((100dvh - 6rem) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  background: #100e13;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65em;
+  font-size: clamp(18px, 2.4vw, 32px);
+  letter-spacing: .12em;
+  color: #fff6ea;
+}
+.mail-recording::before {
+  content: '';
+  width: .5em;
+  height: .5em;
+  border-radius: 50%;
+  background: #ff817b;
+}

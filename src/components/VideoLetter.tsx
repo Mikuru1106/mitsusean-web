@@ -67,7 +67,7 @@ function unseal(dialog: HTMLDialogElement, trigger: HTMLButtonElement, video: HT
     .set(stage, { display: 'none' });
 }
 
-type Props = { src: string; trigger: HTMLButtonElement; close: () => void; envelope?: boolean };
+type Props = { src?: string; trigger: HTMLButtonElement; close: () => void; envelope?: boolean };
 
 export function VideoLetter({ src, trigger, close, envelope }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -77,26 +77,26 @@ export function VideoLetter({ src, trigger, close, envelope }: Props) {
 
   useLayoutEffect(() => {
     const dialog = ref.current!;
-    const video = player.current!;
+    const video = player.current;
     dialog.showModal();
-    const motion = envelope ? gsap.context(() => unseal(dialog, trigger, video), dialog) : null;
-    if (!envelope) void video.play().catch(() => { /* Native controls allow manual playback. */ });
+    const motion = envelope && video ? gsap.context(() => unseal(dialog, trigger, video), dialog) : null;
+    if (!envelope && video) void video.play().catch(() => { /* Native controls allow manual playback. */ });
     return () => {
       motion?.revert();
-      video.pause();
+      video?.pause();
       dialog.close();
       trigger.focus({ preventScroll: true });
     };
-  }, [trigger, envelope]);
+  }, [trigger, envelope, src]);
 
   return (
     <dialog className="zc-viewer mail-viewer" ref={ref} aria-label={label} data-lenis-prevent=""
       onCancel={close} onClick={e => { if (e.target === e.currentTarget && e.detail < 2) close(); }}>
       <button className="zc-close" type="button" onClick={close} aria-label="关闭视频"><FiX /></button>
-      {envelope && <div className="mail-stage"><PaperEnvelope /></div>}
-      <video ref={player} src={src} controls playsInline preload="auto" aria-label={label}
-        hidden={failed} onError={() => setFailed(true)} />
-      {failed && <p role="alert">视频暂时无法播放，请稍后再试。</p>}
+      {src && envelope && <div className="mail-stage"><PaperEnvelope /></div>}
+      {!src ? <div className="mail-recording" role="status">视频录制中</div> : <video ref={player} src={src} controls playsInline preload="auto" aria-label={label}
+        hidden={failed} onError={() => setFailed(true)} />}
+      {src && failed && <p role="alert">视频暂时无法播放，请稍后再试。</p>}
     </dialog>
   );
 }
