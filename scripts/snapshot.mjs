@@ -3,21 +3,20 @@
  *
  * 功能:
  *   1. 请求 B站公开接口获取当前粉丝数(免登录,稳定来源)
- *   2. 若配置了 BILI_COOKIE,用 WBI 签名请求 upstat 采集总播放/总获赞,
- *      用 navnum 采集稿件总数(纯 HTTP,无需浏览器)
+ *   2. 用登录态读取 upstat 的总播放和总获赞，获赞缺失时单独读取公开名片。
+ *      稿件数仍由 navnum 采集。
  *   3. 读取 public/data/fans-history.json 历史快照
  *   4. 计算 rate1(较昨日涨粉) / rate7(较7日前涨粉)
  *   5. 当天已有快照则更新,否则追加
  *
  * 用法:
  *   npm run snapshot
- *   可选: 设置环境变量 BILI_COOKIE="SESSDATA=...; bili_jct=...; buvid3=..."
- *   以采集播放/获赞/稿件(总播放/总获赞接口需要登录态 + WBI 签名)
+ *   播放量需要在 Actions 中设置 BILI_COOKIE。加 --check 仅验证，不写历史文件。
  *
  * 定时(GitHub Actions 或 cron):
  *   每天固定时间执行一次,例如每天 09:00(北京时间)。
  */
-import { writeFile, readFile, mkdir } from 'node:fs/promises';
+import { writeFile, readFile, mkdir, appendFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,7 +27,9 @@ const DATA_FILE = resolve(__dirname, '../public/data/fans-history.json');
 
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
-const COOKIE = process.env.BILI_COOKIE || '';
+const COOKIE = (process.env.BILI_COOKIE || '').trim().replace(/^Cookie:\s*/i, '');
+const HEADERS = { 'User-Agent': UA, Referer: `https://space.bilibili.com/${MID}/` };
+const CHECK_ONLY = process.argv.includes('--check');
 
 async function fetchFollower() {
   const url = `https://api.bilibili.com/x/relation/stat?vmid=${MID}`;
@@ -36,7 +37,7 @@ async function fetchFollower() {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const json = await res.json();
   if (json?.code !== 0 || typeof json?.data?.follower !== 'number') {
-    throw new Error(`接口异常: ${JSON.stringify(json).slice(0, 200)}`);
+    throw new Error(`粉丝接口异常 code=${Number(json?.code)}`);
   }
   return json.data.follower;
 }
@@ -52,22 +53,27 @@ function getMixinKey(original) {
   return MIXIN_KEY_ENC_TAB.map((index) => original[index]).join('').slice(0, 32);
 }
 
-async function fetchJson(url, headers = {}) {
-  const res = await fetch(url, { headers });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
-}
-
-async function fetchWbiKeys() {
-  const json = await fetchJson('https://api.bilibili.com/x/web-interface/nav', {
-    'User-Agent': UA,
-    Referer: 'https://space.bilibili.com/',
-    ...(COOKIE ? { Cookie: COOKIE } : {}),
-  });
-  const images = json?.data?.wbi_img;
-  if (!images?.img_url || !images?.sub_url) throw new Error('WBI key 缺失');
-  const keyFromUrl = (url) => url.split('/').pop().split('.')[0];
-  return { imgKey: keyFromUrl(images.img_url), subKey: keyFromUrl(images.sub_url) };
+// 只重试一次网络超时或服务端错误。日志只包含固定描述和状态码。
+async function fetchJson(path, authenticated = false) {
+  const headers = authenticated ? { ...HEADERS, Cookie: COOKIE } : HEADERS;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let res;
+    try {
+      res = await fetch('https://api.bilibili.com' + path, {
+        headers, redirect: 'error', signal: AbortSignal.timeout(10000),
+      });
+    } catch {
+      if (attempt === 0) continue;
+      throw new Error('请求超时或网络异常');
+    }
+    if (res.status >= 500 && attempt === 0) continue;
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    try {
+      return await res.json();
+    } catch {
+      throw new Error('响应不是有效 JSON');
+    }
+  }
 }
 
 function signWbi(params, imgKey, subKey) {
@@ -80,59 +86,77 @@ function signWbi(params, imgKey, subKey) {
   return `${query}&w_rid=${wRid}`;
 }
 
-/** 带登录 Cookie 调 WBI upstat 获取总播放/总获赞。 */
+function count(value) {
+  if (typeof value === 'string' && /^\d+$/.test(value)) value = Number(value);
+  return Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
+
+function requireSuccess(json) {
+  if (json?.code === -101) throw new Error('B站未识别登录态，请更新 Actions 的 BILI_COOKIE');
+  if (json?.code !== 0) throw new Error(`接口 code=${Number(json?.code)}`);
+  return json.data;
+}
+
+// 普通 upstat 只需 mid 和有效登录态。保留原有 WBI 请求兼容需要签名的响应。
 async function fetchUpstat() {
-  if (!COOKIE) return null;
-  const { imgKey, subKey } = await fetchWbiKeys();
-  const query = signWbi({ mid: MID }, imgKey, subKey);
-  const json = await fetchJson(`https://api.bilibili.com/x/space/upstat?${query}`, {
-    'User-Agent': UA,
-    Referer: 'https://space.bilibili.com/',
-    Cookie: COOKIE,
-  });
-  const archive = json?.code === 0 ? json.data?.archive : null;
-  if (!archive) return null;
-  return {
-    views: typeof archive.view === 'number' ? archive.view : null,
-    likes: typeof json.data?.likes === 'number' ? json.data.likes : null,
-  };
-}
+  if (!COOKIE) throw new Error('未配置 Actions 的 BILI_COOKIE');
+  const path = '/x/space/upstat?';
+  const plain = await fetchJson(path + 'mid=' + MID, true);
+  const data = plain?.code === -400 ? null : requireSuccess(plain);
+  const result = { views: count(data?.archive?.view), likes: count(data?.likes) };
+  if (result.views !== null) return result;
 
-/** navnum 提供稿件总数,带 Cookie 时调用可避免页面 DOM 变化影响。 */
-async function fetchNavnum() {
-  const json = await fetchJson(`https://api.bilibili.com/x/space/navnum?mid=${MID}`, {
-    'User-Agent': UA,
-    Referer: 'https://space.bilibili.com/',
-    ...(COOKIE ? { Cookie: COOKIE } : {}),
-  });
-  const video = json?.code === 0 ? json.data?.video : null;
-  return typeof video === 'number' ? video : null;
-}
-
-/** 使用稳定的 WBI/HTTP 接口采集空间指标,失败时降级为 null,不影响粉丝采集。 */
-async function fetchSpaceStats() {
-  if (!COOKIE) return null;
+  // code=0、data=null 也可能是未登录。检查登录状态，不把空响应当成零。
   try {
-    const [upstat, videos] = await Promise.all([
-      fetchUpstat().catch((error) => {
-        console.warn('WBI 播放/获赞采集失败:', error.message);
-        return null;
-      }),
-      fetchNavnum().catch((error) => {
-        console.warn('稿件数采集失败:', error.message);
-        return null;
-      }),
-    ]);
-    return {
-      followers: null,
-      views: upstat?.views ?? null,
-      likes: upstat?.likes ?? null,
-      videos,
-    };
+    const nav = requireSuccess(await fetchJson('/x/web-interface/nav', true));
+    if (nav?.isLogin === false) throw new Error('登录态失效，请更新 Actions 的 BILI_COOKIE');
+    const images = nav?.wbi_img;
+    if (!images?.img_url || !images?.sub_url) throw new Error('未取得 WBI 参数');
+    const key = url => url.split('/').pop().split('.')[0];
+    const query = signWbi({ mid: MID }, key(images.img_url), key(images.sub_url));
+    const signed = requireSuccess(await fetchJson(path + query, true));
+    result.views = count(signed?.archive?.view);
+    result.likes ??= count(signed?.likes);
+    if (result.views === null) throw new Error('upstat 未返回有效的 archive.view');
   } catch (error) {
-    console.warn('空间指标采集异常(降级仅采粉丝):', error.message);
-    return null;
+    result.issue = error.message;
   }
+  return result;
+}
+
+async function fetchCardLikes() {
+  const card = requireSuccess(await fetchJson(`/x/web-interface/card?mid=${MID}`));
+  const likes = count(card?.like_num);
+  if (likes === null) throw new Error('公开名片未返回有效的 like_num');
+  return likes;
+}
+
+async function fetchNavnum() {
+  if (!COOKIE) return null;
+  const data = requireSuccess(await fetchJson(`/x/space/navnum?mid=${MID}`, true));
+  return count(data?.video);
+}
+
+async function fetchSpaceStats() {
+  const [upstat, videos] = await Promise.all([
+    fetchUpstat().catch(error => ({ views: null, likes: null, issue: error.message })),
+    fetchNavnum().catch(error => {
+      console.warn('稿件数采集失败:', error.message);
+      return null;
+    }),
+  ]);
+  const issues = [];
+  if (upstat.views === null) issues.push(`总播放缺失：${upstat.issue}`);
+  let likes = upstat.likes;
+  if (likes === null) {
+    try {
+      likes = await fetchCardLikes();
+      console.log('总获赞来源：B站公开名片');
+    } catch (error) {
+      issues.push(`总获赞缺失：${error.message}`);
+    }
+  }
+  return { views: upstat.views, likes, videos, issues };
 }
 
 function todayCN() {
@@ -150,21 +174,25 @@ function dateOffsetCN(dateStr, n) {
 
 async function main() {
   const follower = await fetchFollower();
-  let space = null;
-  try {
-    space = await fetchSpaceStats(); // 无 Cookie 时为 null;异常时降级,不影响粉丝采集
-  } catch (e) {
-    console.warn('✗ 空间指标采集失败(降级仅采粉丝):', e.message);
+  const space = await fetchSpaceStats();
+  for (const issue of space.issues) {
+    console.warn(process.env.GITHUB_ACTIONS === 'true' ? `::warning title=空间统计采集异常::${issue}` : issue);
+  }
+  console.log(`本次采集：粉丝 ${follower} | 播放 ${space.views ?? '-'} | 获赞 ${space.likes ?? '-'} | 稿件 ${space.videos ?? '-'}`);
+  if (CHECK_ONLY) {
+    if (space.issues.length) process.exitCode = 1;
+    return;
   }
   const date = todayCN();
 
   let data = { updatedAt: '', snapshots: [] };
   try {
     data = JSON.parse(await readFile(DATA_FILE, 'utf-8'));
-  } catch {
-    /* 首次运行无文件 */
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw new Error('历史快照读取失败，已停止写入');
   }
-  const snaps = Array.isArray(data.snapshots) ? data.snapshots : [];
+  if (!Array.isArray(data?.snapshots)) throw new Error('历史快照格式异常，已停止写入');
+  const snaps = data.snapshots;
 
   // rate1: 相比昨天; rate7: 相比7天前(日历日,不经时区换算)
   const byDate = new Map(snaps.map((s) => [s.date, s.followers]));
@@ -177,10 +205,10 @@ async function main() {
   const existing = existingIndex >= 0 ? snaps[existingIndex] : null;
   const entry = {
     date,
-    followers: space?.followers ?? follower,
-    views: space?.views ?? existing?.views ?? null,
-    likes: space?.likes ?? existing?.likes ?? null,
-    videos: space?.videos ?? existing?.videos ?? null,
+    followers: follower,
+    views: space.views ?? existing?.views ?? null,
+    likes: space.likes ?? existing?.likes ?? null,
+    videos: space.videos ?? existing?.videos ?? null,
     rate1,
     rate7,
   };
@@ -208,13 +236,14 @@ async function main() {
   await mkdir(dirname(DATA_FILE), { recursive: true });
   await writeFile(DATA_FILE, JSON.stringify(data, null, 2), 'utf-8');
 
-  const hasSpace = space && (space.views !== null || space.likes !== null || space.videos !== null);
-  let spaceNote = '';
-  if (space) spaceNote = hasSpace ? '' : ' (Cookie 已设置但未读到播放/获赞/稿件)';
-  else spaceNote = ' (未设置 BILI_COOKIE)';
+  // 当天早些时候已成功采集的值应保留。每日任务在提交有效数据后才报告缺项。
+  const missing = ['views', 'likes'].filter(key => count(entry[key]) === null);
+  if (process.env.GITHUB_OUTPUT) {
+    await appendFile(process.env.GITHUB_OUTPUT, `missing=${missing.join(',')}\n`);
+  }
   console.log(
     `✓ ${date} 粉丝 ${entry.followers} | rate1=${rate1 ?? '-'} rate7=${rate7 ?? '-'} | ` +
-      `播放 ${entry.views ?? '-'} 获赞 ${entry.likes ?? '-'} 稿件 ${entry.videos ?? '-'}${spaceNote} | ` +
+      `播放 ${entry.views ?? '-'} 获赞 ${entry.likes ?? '-'} 稿件 ${entry.videos ?? '-'} | ` +
       `快照总数 ${snaps.length}`,
   );
 }

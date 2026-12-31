@@ -23,6 +23,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Collect snapshot
+        id: collect
         continue-on-error: true
         run: npm run snapshot
         env:
@@ -57,3 +58,10 @@ jobs:
           git commit -m "chore: daily fan snapshot"
           git pull --rebase origin main
           git push
+      - name: Check daily space metrics
+        if: steps.collect.outcome == 'failure' || steps.collect.outputs.missing != ''
+        env:
+          MISSING: ${{ steps.collect.outputs.missing }}
+        run: |
+          echo "::error title=每日空间统计未完成::${MISSING:-snapshot} 采集未完成，请查看 Collect snapshot 的诊断信息。"
+          exit 1
