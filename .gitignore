@@ -29,6 +29,11 @@ dist-ssr
 
 # Cloudflare local state
 .wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!.env.example
 
 # Local reference snapshots
 .ref_*

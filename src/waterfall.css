@@ -1,0 +1,174 @@
+.waterfall-progress {
+  --position: 0;
+  --size: clamp(23px, 2.35vw, 34px);
+  position: fixed;
+  z-index: 40;
+  pointer-events: none;
+  top: calc(var(--site-header-offset, 72px) + 4px);
+  right: max(env(safe-area-inset-right), clamp(3px, 2.6vw - 21px, 24px));
+  bottom: calc(1rem + env(safe-area-inset-bottom) + var(--size));
+  width: var(--size);
+}
+/* 进度线和爪印共用同一位置，线尾收在肉垫下方。 */
+.waterfall-progress::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  top: -12px;
+  height: calc(var(--position) * 100% + 12px + var(--size) * .5);
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(#8fceef30, #8cc2f4 42%, #9075da);
+  box-shadow: 0 0 0 .5px #ffffffb3;
+}
+.scroll-paw {
+  position: absolute;
+  top: calc(var(--position) * 100%);
+  width: 100%;
+  aspect-ratio: 1;
+  display: block;
+  border-radius: 50%;
+  padding: 0;
+  background: none;
+  border: 0;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.scroll-paw::before {
+  content: '';
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 38px;
+  height: 44px;
+}
+.scroll-paw svg {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 1px 0 white) drop-shadow(0 2px 2px #6358a32e);
+}
+.scroll-paw:focus-visible { outline: 2px solid #8661ce; outline-offset: 2px; }
+.scroll-paw[data-dragging] { cursor: grabbing; }
+.scroll-paw span {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 8px);
+  translate: 0 -50%;
+  padding: 4px 10px;
+  border-radius: 1rem;
+  background: #fffffff2;
+  color: #655584;
+  box-shadow: 0 2px 12px #5542781a;
+  font: 600 12px/1.4 system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+.scroll-paw span::before { content: '返回首页'; }
+.scroll-paw[data-dragging] span::before {
+  counter-reset: read calc(var(--position) * 100);
+  content: counter(read) '%';
+}
+.scroll-paw:is(:focus-visible, [data-dragging]) span { opacity: 1; }
+@media (hover: hover) {
+  .scroll-paw:hover span { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-paw svg { rotate: var(--sway, 0deg); transition: rotate .18s ease-out, scale .22s; }
+  .scroll-paw span { transition: opacity .14s; }
+  .scroll-paw:is(:hover, :focus-visible) svg { scale: 1.08; }
+  .scroll-paw:active svg { scale: .92; }
+}
+@media (max-width: 767px) {
+  .waterfall-progress { --size: 21px; }
+  .waterfall-progress::before { width: 1.5px; }
+  .waterfall-progress[data-top]:not(:has(:focus-visible, [data-dragging])) { visibility: hidden; }
+}
+/* 留出两侧的触控空间，避免翻页时点到挂件。 */
+@media (max-width: 980px) {
+  .fan-arrow--prev { left: max(0px, 42px - 3.5vw); }
+  .fan-arrow--next { right: max(0px, 42px - 3.5vw); }
+}
+@media (max-width: 710px) {
+  .fan-arrow--prev { left: 42px; }
+  .fan-arrow--next { right: 42px; }
+}
+#about, #study, #observatory, #lottery { scroll-margin-top: var(--site-header-offset, 72px); }
+
+
+/* 只在按钮上保留轻微位移，使用浏览器默认光标。 */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :is(.fan-arrow, .obs-seg button, .video-lottery .ga-open) {
+    translate: var(--pull, 0 0);
+    transition: translate .17s ease-out, transform .2s, scale .23s, color .25s, background .25s, box-shadow .25s;
+  }
+  .fan-arrow { transform: translateY(-50%); }
+  :is(.fan-arrow, .obs-seg button, .video-lottery .ga-open):active { scale: .94; }
+}
+
+/* 入场进度始终跟随视口，回滚时倒放，再次进入时重新展开。 */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .room-feature {
+      animation: waterfall-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+    .fan-gallery { view-timeline: --gallery; }
+    .fan-gallery::before, .fan-gallery::after {
+      animation: reveal-left ease-out both;
+      animation-timeline: --gallery;
+      animation-range: entry 0% entry 38%;
+    }
+    .fan-gallery::after { animation-name: reveal-right; }
+    .fan-feature { view-timeline: --spread; }
+    .fan-feature .fan-slide:is([data-offset="-1"], [data-offset="1"]) {
+      animation: spread-prints ease-out both;
+      animation-timeline: --spread;
+      animation-range: entry 0% entry 78%;
+    }
+    .obs-stage { view-timeline: --chart; }
+    .obs-stage::after {
+      animation: turn-chart ease-out both;
+      animation-timeline: --chart;
+      animation-range: entry 0% entry 95%;
+    }
+    .ga-stage { view-timeline: --memory; }
+    .ga-stage::after, .ga-samples, .ga-camera {
+      animation: reveal-ribbons ease-out both;
+      animation-timeline: --memory;
+      animation-range: entry 0% entry 80%;
+    }
+    .ga-samples { animation-name: spread-samples; }
+    .ga-camera { animation-name: lift-camera; animation-range: entry 0% entry 62%; }
+  }
+}
+@keyframes waterfall-rise {
+  from { opacity: .22; translate: 0 32px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes reveal-left {
+  from { clip-path: polygon(0 0, 0 0, -24% 100%, 0 100%); }
+}
+@keyframes reveal-right {
+  from { clip-path: polygon(124% 0, 100% 0, 100% 100%, 100% 100%); }
+}
+@keyframes spread-prints {
+  from { translate: calc(-.86 * var(--shift)) 12px; rotate: calc(-1 * var(--turn)); }
+  to { translate: 0 0; rotate: 0deg; }
+}
+@keyframes turn-chart {
+  from { opacity: .15; rotate: -14deg; scale: .84; }
+  to { opacity: 1; rotate: 0deg; scale: 1; }
+}
+@keyframes reveal-ribbons { from { scale: 1.12 1; } to { scale: 1; } }
+@keyframes spread-samples { from { scale: .72; } to { scale: 1; } }
+@keyframes lift-camera { from { translate: 0 40px; } to { translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

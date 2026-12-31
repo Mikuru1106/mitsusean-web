@@ -1,0 +1,239 @@
+.game-room, .study-room {
+  --feature-gap: clamp(2rem, 5.2svh, 4rem);
+  isolation: isolate;
+  color: var(--fan-ink);
+  padding: clamp(2.5rem, 7svh, 5rem) 0 clamp(3.25rem, 7svh, 6rem);
+  position: relative;
+  overflow: clip;
+}
+.room-feature {
+  width: min(86vw, 74rem);
+  margin: var(--feature-gap) auto 0;
+  isolation: isolate;
+  align-items: center;
+  display: flex;
+  position: relative;
+}
+.room-feature h3 { margin: 0; }
+.quest-action, .study-action {
+  letter-spacing: .12em;
+  justify-content: center;
+  align-items: center;
+  gap: 1.2em;
+  min-height: 48px;
+  padding: .9em 1.85em;
+  font: 700 clamp(.96rem, 1.24vw, 1.15rem)/1.4 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  display: inline-flex;
+}
+.room-feature a svg { stroke-width: 2.2; font-size: 1.22em; rotate: -45deg; }
+.room-feature a { white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  .room-feature a, .room-feature a svg { transition: transform .22s, filter .22s; }
+  .room-feature a:is(:hover, :focus-visible) { filter: brightness(1.08); }
+  .room-feature a:is(:hover, :focus-visible) svg { transform: translateX(3px); }
+  .room-feature a:active { transform: scale(.97); }
+}
+
+/* 小屋的方格纸和两侧贴纸。 */
+.game-room {
+  background: linear-gradient(transparent 67%, #faf8ff),
+    radial-gradient(41% 38% at 50% 10%, #fff, transparent 88%),
+    linear-gradient(#906db212 1px, transparent 1px) center top / 26px 26px,
+    linear-gradient(90deg, #906db212 1px, transparent 1px) center top / 26px 26px,
+    linear-gradient(115deg, #fbeaf6, #efecff 52%, #e0efff);
+}
+.game-room .section-heading { width: min(86vw, 74rem); margin: auto; }
+.game-room .section-heading::before, .game-room .section-heading::after {
+  content: "";
+  pointer-events: none;
+  z-index: -1;
+  position: absolute;
+  bottom: -2.5rem;
+}
+.game-room .section-heading::before {
+  bottom: calc(-1 * var(--feature-gap) - .5rem);
+  filter: drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 -3px #fff);
+  background: url('/images/pixel-heroine.png') center top / auto 118% no-repeat;
+  width: 16%;
+  height: min(19svh, clamp(7rem, 11.4vw, 11rem));
+  left: 2%;
+  rotate: -8deg;
+}
+.game-room .section-heading::after {
+  aspect-ratio: 1.5;
+  background: url('./assets/room-stickers.svg') center / contain no-repeat;
+  width: 20%;
+  right: 0;
+}
+/* 沿用旧小屋 RoomStage 启动画面的字体、暗紫遮罩和开始键。 */
+@font-face {
+  font-family: 'Room Maiyuan';
+  src: url('./assets/room-title.woff2') format('woff2');
+  font-display: swap;
+}
+.quest, .study-invite {
+  border-radius: 1.4rem;
+  overflow: hidden;
+  max-height: min(35rem, 87svh - var(--site-header-offset, 90px) - 8rem);
+  aspect-ratio: 2.4;
+  min-height: 24rem;
+}
+.quest {
+  z-index: 1;
+  justify-content: center;
+  color: #fdf7fb;
+  background: #1d1629;
+  box-shadow: 0 0 0 .38rem #fff, 0 1.45rem 2.6rem -1.4rem #44315388, 0 0 0 .45rem #b39acb5c;
+}
+.quest-scene, .quest-scene::after { position: absolute; inset: 0; }
+.quest-scene { z-index: -1; pointer-events: none; }
+.quest-scene img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 52%;
+  filter: blur(7px) saturate(.9);
+  scale: 1.06;
+}
+.quest-scene::after {
+  content: "";
+  background: radial-gradient(120% 100% at 50% 32%, #261b32a8, #0b0710e8);
+}
+.quest-copy {
+  display: grid;
+  justify-items: center;
+  gap: .75rem;
+  text-align: center;
+  padding: 1.75rem 1rem;
+}
+.quest-label {
+  color: #ceb8d7;
+  letter-spacing: .36em;
+  font-size: .69rem;
+}
+.quest-copy h3 {
+  font: 700 clamp(2.1rem, 3.2vw, 2.85rem)/1.46 'Room Maiyuan', 'Microsoft YaHei', sans-serif;
+  letter-spacing: .16em;
+  padding-left: .16em;
+  text-shadow: 0 8px 30px #0009;
+}
+.quest-subtitle { color: #e1cfea; font-size: .8rem; letter-spacing: .29em; }
+.quest-chapter { color: #d1bedc; font-size: .78rem; letter-spacing: .12em; }
+.quest-chapter::before {
+  content: "";
+  display: block;
+  width: 8.25rem;
+  height: 1px;
+  margin: 0 auto .75rem;
+  background: linear-gradient(90deg, transparent, #ffffff6b, transparent);
+}
+.quest-action {
+  background: #f7ecf5;
+  color: #3c2748;
+  border-radius: 999px;
+  font: 700 .94rem/1.5 system-ui, sans-serif;
+  letter-spacing: .2em;
+  padding: .81rem 2rem;
+  margin-top: .5rem;
+  box-shadow: inset 0 1px #fffffff2, 0 16px 34px -16px #000d;
+}
+.quest-hint { color: #c7b5d1; font-size: .7rem; letter-spacing: .12em; margin-top: .12rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .quest-action { animation: room-start-pulse 2.8s ease-in-out infinite; }
+  .quest-action:hover { transform: translateY(-1px); }
+}
+@keyframes room-start-pulse {
+  50% { box-shadow: inset 0 1px #fffffff2, 0 16px 34px -16px #000d, 0 0 0 6px #f7ecf51a; }
+}
+
+/* 书房横幅，左侧给文字留出暗部，右侧保留原图的光线。 */
+.study-room {
+  background: radial-gradient(34% 55% at 85% 58%, #ffedf0bd, transparent),
+    radial-gradient(45% 55% at 16% 48%, #dfe7ffca, transparent),
+    linear-gradient(#faf8ff, #fffcff 65%, #fff);
+}
+.study-invite {
+  --study-ink: #292238;
+  color: #fff9f5;
+  background: var(--study-ink);
+  box-shadow: 0 1.45rem 2.6rem -1.4rem #44315377;
+}
+.study-scene {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: 87%;
+  height: 100%;
+  mask-image: linear-gradient(90deg, transparent, #0002 20%, #0005 31%, #000e 45%, #000 56%);
+}
+.study-scene img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 65% 28%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .study-scene img { transition: opacity 1.5s linear; }
+}
+.study-copy { margin-left: 7%; padding-block: 2.25rem; }
+.study-copy h3 {
+  font: 400 clamp(2.25rem, 4.25vw, 4.15rem)/1.1 Georgia, 'Times New Roman', serif;
+  letter-spacing: -.035em;
+}
+.study-copy h3 i { color: #ffd9bc; }
+.study-copy p {
+  color: #f2e6f3;
+  margin-top: 1em;
+  font-size: clamp(.9rem, 1.2vw, 1.05rem);
+  letter-spacing: .06em;
+  line-height: 1.85;
+}
+.study-copy ul {
+  color: #e6d9f0;
+  gap: clamp(1rem, 2.2vw, 2.3rem);
+  margin-top: 1.45rem;
+  font-size: clamp(.79rem, 1vw, .95rem);
+  display: flex;
+}
+.study-copy li { align-items: center; gap: .45em; display: flex; }
+.study-copy li svg { color: #dfc4fe; font-size: 1.35em; }
+.study-action {
+  color: #473655;
+  background: #f8edfb;
+  border-radius: 2em;
+  margin-top: clamp(1.75rem, 3vw, 3rem);
+  box-shadow: 0 .65rem 1.15rem -.45rem #19122580;
+}
+
+.quest-action:focus-visible, .study-action:focus-visible { outline: 3px solid #f7ecf5; outline-offset: 5px; }
+
+@media (max-width: 880px) {
+  .room-feature { width: 88vw; }
+  .study-copy { margin-left: 5.5%; }
+  .study-scene img { object-position: 48% 28%; }
+}
+
+@media (max-width: 700px) {
+  .game-room, .study-room { padding-block: 2.5rem 3rem; }
+  .game-room .section-heading::before { height: min(16vw, 5rem); left: 1%; }
+  .game-room .section-heading::after { width: 22%; bottom: -2.5rem; right: 0; }
+  .quest, .study-invite { aspect-ratio: auto; border-radius: 1.1rem; }
+  .quest-copy h3 { font-size: clamp(2rem, 9vw, 2.45rem); }
+  .study-invite { display: block; min-height: 0; max-height: none; }
+  .study-scene {
+    position: relative;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.55;
+    max-height: 21rem;
+    mask-image: linear-gradient(#000 62%, transparent);
+  }
+  .study-scene img { object-position: 68% 28%; }
+  .study-copy { position: relative; text-align: center; margin: -1.5rem 0 0; padding: 0 0 2rem; }
+  .study-copy h3 { font-size: clamp(2.15rem, 8vw, 2.7rem); }
+  .study-copy p { margin-top: .55rem; font-size: clamp(.8rem, 3.6vw, .91rem); }
+  .study-copy ul { justify-content: center; margin-top: 1rem; }
+  .study-action { margin-top: 1.4rem; }
+}

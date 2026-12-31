@@ -1,0 +1,695 @@
+/* Brass furniture and a single quiet ink wash, kept clear of the centre. */
+#game #hud {
+  --bronze: #a7946a;
+  --rim: #a99160ac;
+  --shine: #fff0c7;
+  --ink: linear-gradient(90deg, transparent, #0e0f0ed6 19%, #10110fd9 81%, transparent);
+  --shadow-text: 0 1px 2px #060504, 0 1px 5px #050505e3, 0 0 12px #0604039a;
+  --cell: clamp(38px, min(3.96vw, 7.05vh), 84px);
+}
+#hud .arms {
+  display: contents;
+}
+#hud .purse,
+#hud .meridian {
+  display: none;
+}
+#game #hud .life {
+  top: 3.6%;
+  left: 3%;
+  gap: 0;
+  filter: drop-shadow(1px 2px 4px #05060682);
+}
+#game #hud .avatar {
+  border-radius: 50%;
+  width: 3.09em;
+  height: 3.09em;
+  background: radial-gradient(circle, #1e1c1a 50%, #50422f 65%, #101111 70%);
+  border: 1px solid #b4a17a;
+  overflow: hidden;
+  z-index: 2;
+  box-shadow:
+    0 0 0 2px #2d2721,
+    0 0 0 3px #a5905ec4,
+    0 2px 7px #090706;
+}
+#game #hud .avatar img {
+  filter: sepia(0.12) saturate(0.84);
+}
+#game #hud .vitals {
+  padding-top: 0.255em;
+  margin-left: -0.22em;
+}
+#game #hud .vitals :is(.hp, .gauge) {
+  border: 1px solid #a68b5cb0;
+  border-left: 0;
+  box-shadow:
+    0 0 0 1px #181611de,
+    0 1px 3px #0807058c;
+  background: linear-gradient(#12100f, #271f1d);
+  height: 0.51em;
+  margin: 0 0 0.31em;
+  overflow: visible;
+  max-width: 28vw;
+}
+#game #hud .vitals .hp {
+  width: calc(7.3em + var(--segments) * 1.04em);
+  height: 0.63em;
+}
+#game #hud .vitals .hp i {
+  border: 0;
+  box-shadow: none;
+}
+#game #hud .vitals .hp i:not(.empty):before {
+  background: linear-gradient(#be4b37, #952e20 30%, #872416 77%, #551511);
+}
+#game #hud .vitals .green {
+  width: 11.2em;
+}
+#game #hud .vitals .blue {
+  width: 9.43em;
+}
+#game #hud .vitals .green i {
+  background: linear-gradient(#879760, #556a33 54%, #42552a);
+}
+#game #hud .vitals .blue i {
+  background: linear-gradient(#7293ac, #3b6284 54%, #32516e);
+}
+#game #hud .vitals :is(.hp, .gauge):after {
+  background: #cbb379;
+  transform: rotate(45deg);
+  height: 5px;
+  width: 5px;
+  top: calc(50% - 3px);
+  right: -3px;
+  box-shadow: 0 0 0 1px #51432c;
+}
+#game #hud .vitals .money {
+  font: 400 0.81em var(--type);
+  padding: 0.14em 1.4em 0.14em 0.44em;
+  margin: 0.48em 0 0 0.39em;
+  background: linear-gradient(90deg, #14130db0, transparent);
+  text-shadow: var(--shadow-text);
+  gap: 0.45em;
+  min-width: 0;
+  max-width: 28vw;
+}
+#game #hud .money b {
+  margin: 0;
+}
+#game #hud .money span {
+  color: #e8daa7;
+  opacity: 0.92;
+}
+#game #hud .money span .ico {
+  max-width: 1.19em;
+  max-height: 1.29em;
+  filter: sepia(0.55);
+}
+#game #hud .atlas {
+  background: radial-gradient(ellipse at center, #171812ad 8%, #12141089 46%, transparent 70%);
+  border: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 1px 2px #0b0a0ae6);
+}
+#game #hud .location {
+  border: 0;
+  box-shadow: none;
+  background: linear-gradient(90deg, transparent, #1a170ea1 41%, #1a170ea1 60%, transparent);
+  font-weight: 400;
+  color: #eee4cb;
+  letter-spacing: 0.105em;
+  text-shadow: var(--shadow-text);
+}
+#game #hud .location b {
+  display: none;
+}
+#game #hud .location em {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  color: #e4ca8d;
+  letter-spacing: 0.055em;
+  font-weight: 400;
+}
+#game #hud .boss {
+  background: linear-gradient(0deg, #0a09067d, transparent);
+  border: 0;
+  box-shadow: none;
+}
+#game #hud .boss b {
+  font: 400 1.015em var(--type);
+  color: #efe6d4;
+  text-shadow: var(--shadow-text);
+  gap: 1em;
+}
+#game #hud .boss b em {
+  font:
+    400 1em Georgia,
+    serif;
+  color: #ffefd3;
+  letter-spacing: 0;
+}
+#game #hud .boss b small {
+  margin-left: auto;
+  font-size: 0.73em;
+  color: #eed8ac;
+}
+#game #hud .boss > div.boss-life {
+  background: #120f0e;
+  box-shadow:
+    0 0 0 1px #120f0e,
+    0 2px 6px #050505aa;
+  border: 1px solid #968260cc;
+  height: 0.66em;
+}
+#game #hud .boss div.boss-life span:not(.ward) {
+  background: linear-gradient(#b04029, #861f18 35%, #882619 68%, #6a1b14);
+}
+#game #hud .boss .boss-life:before {
+  background: #d2aa64;
+  transition: width 0.51s 0.22s;
+}
+#game #hud .boss .boss-life:after {
+  height: 0.35em;
+  width: 0.35em;
+  background: #dcc99e;
+}
+#game #hud .boss .poise {
+  height: 2px;
+  margin: 0.07em 0 0;
+  opacity: 0.84;
+}
+#game #hud .notice {
+  border: 0;
+  box-shadow: none;
+  background: var(--ink);
+  font-weight: 400;
+  text-shadow: var(--shadow-text);
+  padding: 0.35em 2.2em;
+}
+#game #hud .tip,
+#game #hud .use {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--ink);
+  color: #eee5cf;
+  text-shadow: var(--shadow-text);
+  font-family: var(--type);
+  font-weight: 400;
+  letter-spacing: 0.077em;
+}
+#game #hud .use {
+  border-block: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, #ac956989 24%, #cfb88897 48%, #ac956989 76%, transparent)
+    1;
+}
+#game #hud .use kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid #c3ae7f;
+  background: #27261e;
+  box-shadow: 0 1px 2px #000;
+  width: 1.65em;
+  height: 1.65em;
+  font:
+    400 0.87em Georgia,
+    serif;
+  padding: 0;
+}
+
+@media (min-aspect-ratio: 6/5) {
+  #game:not(.touch) #hud .meridian {
+    display: flex;
+    position: absolute;
+    top: 4.3%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(26vw, 21em);
+    height: 1em;
+    align-items: center;
+    justify-content: space-between;
+    color: #ddd5b6d9;
+    font:
+      400 0.72em Georgia,
+      serif;
+    text-shadow: var(--shadow-text);
+    pointer-events: none;
+  }
+  #game:not(.touch) #hud .meridian:before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -12%;
+    right: -12%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #cab890ac 30%, #decea4 50%, #cab890ac 70%, transparent);
+  }
+  #game:not(.touch) #hud .meridian:after {
+    content: '';
+    position: absolute;
+    top: calc(50% - 1px);
+    left: 5%;
+    right: 5%;
+    height: 4px;
+    background: repeating-linear-gradient(90deg, transparent 0 calc(5% - 1px), #dec696a1 calc(5% - 1px) 5%);
+  }
+  #game:not(.touch) #hud .meridian i {
+    font-style: normal;
+    transform: translateY(-0.9em);
+  }
+  #game:not(.touch) #hud .needle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0.89em;
+    height: 0.89em;
+    transform: translate(-50%, -50%) rotate(var(--bearing));
+    background: #e8d3a1;
+    clip-path: polygon(50% 0, 96% 97%, 50% 78%, 4% 97%);
+  }
+  #game:not(.touch) #hud .location {
+    top: 5.76%;
+    font: 400 0.86em var(--type);
+    padding: 0.28em 2.3em;
+    max-width: 38vw;
+    white-space: nowrap;
+  }
+  #game:not(.touch) #hud .atlas {
+    top: 2.6%;
+    right: 4.2em;
+    opacity: 0.91;
+    width: 8.6em;
+    height: 5.1em;
+  }
+  #game:not(.touch) #hud:where(:not(.close-shot)) .journey-actions {
+    right: 4.16em;
+    top: 6.31em;
+    width: 8.6em;
+  }
+  #game:not(.touch) #hud .journey-actions button {
+    background: var(--ink);
+    border: 0;
+    box-shadow: none;
+    opacity: 0.8;
+    min-height: 1.54em;
+    font-size: 0.72em;
+  }
+  #game:not(.touch) #tools button {
+    background: #15140f6e;
+    border: 1px solid #c1a66b47;
+    box-shadow: 0 2px 5px #09090733;
+  }
+  #game:not(.touch) #tools button:hover,
+  #game:not(.touch) #hud .journey-actions button:hover {
+    opacity: 1;
+    filter: brightness(1.32);
+  }
+  #game:not(.touch) #hud.duel .boss {
+    left: 50%;
+    width: 56%;
+    bottom: 5.15%;
+    padding: 1.1em 0.08em 0.41em;
+  }
+  #game:not(.touch) #hud .notice {
+    top: 10.9%;
+    font-size: 0.88em;
+  }
+  #game:not(.touch) #hud:where(:not(.close-shot)) .use,
+  #game:not(.touch) #hud:where(:not(.close-shot)) .tip {
+    font-size: 0.95em;
+    padding: 0.51em 3.46em;
+    min-width: min(27em, 40vw);
+    max-width: min(39em, 54vw);
+    width: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    bottom: 5.8%;
+    white-space: normal;
+    line-height: 1.5;
+  }
+  #game:not(.touch) #hud .tip {
+    font-size: 0.83em;
+    padding: 0.6em 1.6em;
+    color: #eee3c7;
+  }
+  #game:not(.touch) #hud.duel .use {
+    bottom: 15.3%;
+  }
+  #game:not(.touch) #hud .purse {
+    position: absolute;
+    right: 3.22%;
+    bottom: 5.38%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.4em;
+    width: 8.39em;
+    background: linear-gradient(90deg, #0b0c09a8, #11120fda 80%, #0b0c09a8);
+    padding: 0.22em 0.66em 0.22em 0.49em;
+    box-shadow:
+      inset 0 0 0 1px #c5b38934,
+      0 0.16em 0.48em #02020142;
+    color: #ebe6d7;
+    font:
+      400 1em Georgia,
+      serif;
+    letter-spacing: 0.05em;
+    text-shadow: var(--shadow-text);
+    pointer-events: none;
+  }
+  #game #hud .purse .relic-token {
+    width: 1.37em;
+    height: 1.37em;
+    filter: brightness(1.37);
+  }
+  #game #hud .purse em {
+    position: absolute;
+    bottom: 112%;
+    right: 0.51em;
+    color: #f4dfae;
+    font:
+      400 0.92em Georgia,
+      serif;
+  }
+  #game:not(.touch) #hud .arms {
+    display: block;
+    position: absolute;
+    bottom: 4.45%;
+    left: 3.18%;
+    width: calc(3 * var(--cell));
+    height: calc(3 * var(--cell));
+    pointer-events: none;
+    filter: drop-shadow(0 0.11em 0.22em #09080482);
+  }
+  #game:not(.touch) #hud .arms .spell,
+  #game:not(.touch) #hud .arms .potion {
+    display: contents;
+  }
+  #game:not(.touch) #hud .arms :is(.weapon, .buckler, [data-do='drink']) {
+    position: absolute;
+    top: auto;
+    right: auto;
+    transform: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    width: var(--cell);
+    height: calc(var(--cell) * 1.09);
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    gap: 0;
+    background: radial-gradient(ellipse at center, #424037c7, #171815d6 81%, #121410db);
+    border: 1px solid #917e5ba6;
+    box-shadow:
+      inset 0 0 0 2px #120f0dba,
+      0 0 0 1px #100e0c61;
+    border-radius: 0;
+    color: #eee6d3;
+    font: 400 1em var(--type);
+    letter-spacing: 0.047em;
+    text-shadow: var(--shadow-text);
+    pointer-events: auto;
+  }
+  #game:not(.touch) #hud .arms .weapon {
+    left: calc(1.94 * var(--cell));
+    bottom: calc(0.95 * var(--cell));
+    border-color: #c9ad72db;
+  }
+  #game:not(.touch) #hud .arms .weapon .relic-token,
+  #game:not(.touch) #hud .arms .buckler .relic-token,
+  #game:not(.touch) #hud .arms [data-do='drink'] .relic-token {
+    display: block;
+    width: 87%;
+    height: 81%;
+    margin: 0;
+    filter: drop-shadow(1px 2px 2px #0d0c0cdb) brightness(1.19) saturate(0.8);
+  }
+  #game:not(.touch) #hud .arms .weapon > div {
+    position: absolute;
+    bottom: 0.15em;
+    left: calc(100% + 0.54em);
+    width: max-content;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.04em;
+    font: 400 0.83em var(--type);
+    line-height: 1.36;
+    text-shadow: var(--shadow-text);
+    pointer-events: none;
+  }
+  #game:not(.touch) #hud .arms .weapon > div b {
+    font-weight: 400;
+    letter-spacing: 0.067em;
+  }
+  #game:not(.touch) #hud .arms .weapon > div > .weapon-state {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    line-height: 1.28;
+    background: none;
+    color: #dac79e;
+    font: 400 0.87em var(--type);
+    box-shadow: none;
+    transform: none;
+  }
+  #game:not(.touch) #hud .arms .weapon > div > div {
+    width: 3.94em;
+    height: 2px;
+    margin-top: 0.11em;
+  }
+  #game:not(.touch) #hud .arms .buckler b,
+  #game:not(.touch) #hud .arms [data-do='drink'] span {
+    position: absolute;
+    right: 0.2em;
+    bottom: 0.09em;
+    display: block;
+    font:
+      400 0.69em Georgia,
+      serif;
+    text-shadow:
+      0 1px 2px #000,
+      0 0 3px #000;
+    border: 0;
+    box-shadow: none;
+    background: #15140faf;
+    color: #f6e6bc;
+    width: auto;
+    height: auto;
+    padding: 0.06em 0.19em;
+  }
+  #game:not(.touch) #hud .arms .buckler b {
+    white-space: nowrap;
+    letter-spacing: 0;
+    font: 400 0.67em var(--type);
+    right: 50%;
+    transform: translateX(50%);
+  }
+  #game:not(.touch) #hud .arms .buckler {
+    left: 0;
+    bottom: calc(0.95 * var(--cell));
+  }
+  #game:not(.touch) #hud .arms [data-do='drink'] {
+    left: calc(0.97 * var(--cell));
+    bottom: 0;
+  }
+  #game:not(.touch) #hud .arms .potion [data-do='switch'] {
+    position: absolute;
+    bottom: 0;
+    left: calc(1.97 * var(--cell));
+    background: #13120ebe;
+    padding: 0.11em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    min-width: 0;
+    width: calc(0.7 * var(--cell));
+    height: calc(0.69 * var(--cell));
+    border: 1px solid #b8a07677;
+    font:
+      400 0.86em Georgia,
+      serif;
+    pointer-events: auto;
+  }
+  #game:not(.touch) #hud .arms .potion [data-do='switch'] .relic-token {
+    width: 85%;
+    height: 85%;
+    margin: 0;
+  }
+  #game:not(.touch) #hud .arms .potion [data-do='switch'] small {
+    position: absolute;
+    bottom: 0.02em;
+    right: 0.16em;
+  }
+  #game:not(.touch) #hud .arms .spell [data-do='blast'],
+  #game:not(.touch) #hud .arms .spell [data-do='dodge'] {
+    background: var(--ink);
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0.25em 0.96em 0.27em 0.45em;
+    min-width: 0;
+    width: max-content;
+    height: auto;
+    border: 0;
+    box-shadow: none;
+    color: #efe8d6;
+    gap: 0.53em;
+    text-shadow: var(--shadow-text);
+    pointer-events: auto;
+    font: 400 0.8em var(--type);
+  }
+  #game:not(.touch) #hud .arms .spell :is([data-do='blast'], [data-do='dodge']) b {
+    font: inherit;
+  }
+  #game:not(.touch) #hud .arms .spell [data-do='blast'] {
+    bottom: calc(2.16 * var(--cell));
+    left: 0;
+  }
+  #game:not(.touch) #hud .arms .spell [data-do='dodge'] {
+    bottom: 0.09em;
+    left: calc(2.71 * var(--cell));
+    font-size: 0.72em;
+  }
+  #game:not(.touch) #hud .arms .weapon :is(.boon, .blood, .shot-hint) {
+    left: calc(-1.95 * var(--cell));
+    bottom: calc(3.1 * var(--cell));
+    white-space: nowrap;
+  }
+  #game:not(.touch) #hud .arms .weapon .shot-hint.above {
+    bottom: calc(3.58 * var(--cell));
+  }
+  #game:not(.touch) #hud .arms button:hover {
+    filter: brightness(1.38);
+  }
+  #game:not(.touch) #hud .nail {
+    bottom: calc(4.45% + 3.94 * var(--cell));
+    left: 3.14%;
+    background: var(--ink);
+  }
+  #game:not(.touch) #hud .arms .buckler:active,
+  #game:not(.touch) #hud.parry-cue .arms .buckler {
+    box-shadow: 0 0 0.62em #ffcb6c;
+  }
+  #game:not(.touch) #hud:is(.ritual, .close-shot, .fallen) :is(.meridian, .purse, .arms) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  #game:not(.touch) #hud .boss b small {
+    max-width: 70%;
+  }
+}
+#game #hud [hidden] {
+  display: none !important;
+}
+#game.touch #hud .life {
+  left: calc(1.6% + env(safe-area-inset-left));
+  top: calc(2.7% + env(safe-area-inset-top));
+}
+#game.touch #hud .life .avatar {
+  width: 2.91em;
+  height: 2.91em;
+}
+#game.touch #hud .boss b {
+  gap: 0.45em;
+}
+#game.touch #hud .boss b small {
+  letter-spacing: 0;
+  max-width: 64%;
+}
+#game.touch #hud .vitals .money {
+  gap: 0.22em;
+  max-width: 39vw;
+}
+#game.touch #hud .arms .weapon .weapon-state {
+  font: inherit;
+  width: auto;
+  height: auto;
+  background: none;
+  color: inherit;
+  display: inline;
+  position: static;
+}
+
+#game #stage .mist {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: pixelated;
+  mix-blend-mode: normal;
+}
+#game #stage[data-sky='rain'] > canvas:first-child {
+  filter: brightness(0.98) saturate(0.78);
+}
+#game #stage[data-sky='rain']:after {
+  background:
+    linear-gradient(160deg, #a4c8cf13, transparent 58%, #09293126),
+    radial-gradient(ellipse 75% 77% at center, transparent 36%, #0b292f3d 67%, #0a151dc4 91%, #060814db),
+    linear-gradient(0deg, #09080d99, transparent 16%, transparent 80%, #08091179);
+}
+#game #stage[data-sky='depths']:after {
+  background:
+    radial-gradient(ellipse 69% 75% at center, transparent 41%, #060e1661 76%, #040610ef),
+    linear-gradient(0deg, #060915a3, transparent 18%, transparent 83%, #010a1b80);
+}
+#game #stage[data-sky='dusk']:after {
+  background:
+    linear-gradient(120deg, #98633514, transparent 58%, #212b3c26),
+    radial-gradient(ellipse 72% 78% at center, transparent 38%, #1a151739 69%, #140e17b6 92%, #070916db),
+    linear-gradient(0deg, #07060cbb, transparent 17%, transparent 80%, #110d0e84);
+}
+#game #stage .pin:not(.wound, .finish, .locator) {
+  font-weight: 400;
+  letter-spacing: 0.065em;
+  background: linear-gradient(90deg, transparent, #12120ed4 25%, #0f100ed4 76%, transparent);
+}
+#game #hud .life .vitals .money:has(b:only-child) {
+  opacity: 0.86;
+}
+#game #hud .arms .weapon .weapon-state {
+  margin-left: 0.5em;
+}
+@media (min-aspect-ratio: 6/5) {
+  #game:not(.touch) #hud .arms .weapon > div > .weapon-state {
+    margin-left: 0;
+  }
+  #game:not(.touch) #hud .arms .weapon > div {
+    bottom: 0.34em;
+  }
+  #game:not(.touch) #hud .arms .weapon > div > div {
+    margin-top: 0.31em;
+  }
+  #game:not(.touch) #hud .arms .spell [data-do='dodge'] {
+    left: calc(2.69 * var(--cell));
+    font-size: 0.68em;
+  }
+  #game:not(.touch) #hud.duel .arms .spell [data-do='dodge']:not(.waiting) {
+    opacity: 0.52;
+  }
+  #game:not(.touch) #hud .arms .weapon .boon {
+    bottom: calc(3.73 * var(--cell));
+  }
+  #game:not(.touch) #hud .arms .weapon .boon:last-child {
+    bottom: calc(2.15 * var(--cell));
+  }
+  #game:not(.touch) #hud .arms .weapon .blood {
+    bottom: calc(3.28 * var(--cell));
+  }
+  #game:not(.touch) #hud .arms .weapon .shot-hint.above {
+    bottom: calc(4.15 * var(--cell));
+  }
+}

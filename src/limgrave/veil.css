@@ -1,0 +1,316 @@
+/* Burnished brass and smoky slate. All overlays scale from the game's pixel grid. */
+:root {
+  --gold: #f5d489;
+  --ink: #151418;
+  --tarnish: #a48350;
+}
+#stage:after {
+  background:
+    radial-gradient(ellipse 72% 76% at center, transparent 40%, #08060e3d 70%, #080714ac 92%, #06040dd9),
+    linear-gradient(0deg, #0a0712bb, transparent 15%, transparent 82%, #08070f7a);
+}
+#game #stage[data-terrain='meadow']:after {
+  background:
+    radial-gradient(ellipse 76% 80% at center, transparent 46%, #09131868 77%, #050914bc),
+    linear-gradient(0deg, #151013ad, transparent 14%, transparent 86%, #090e188a);
+}
+#game .pin:not(.locator) {
+  font-size: clamp(12px, min(1.19vw, 2.15vh), 22px);
+  padding: 0.31em 0.91em;
+  border: 0;
+  background: linear-gradient(90deg, transparent, #100f16ec 12%, #100f16ed 88%, transparent);
+  box-shadow: none;
+  filter: drop-shadow(0 2px 2px #100806aa);
+}
+#game .pin.gold:not(.locator) {
+  color: #ffe3a5;
+}
+#game .pin.sky:not(.locator) {
+  color: #96e0ef;
+}
+#game .pin.gate-merchant {
+  color: #99ecd4;
+}
+#game .pin.gate-gaol {
+  color: #e2baff;
+}
+#game .pin.gate-vault {
+  color: #ffdc8a;
+}
+#game .pin.companion {
+  font-size: clamp(12px, min(1.08vw, 2vh), 21px);
+  color: #f4dfb2;
+  background: linear-gradient(90deg, transparent, #170e09c9 23%, #1e140dce 77%, transparent);
+  letter-spacing: 0.05em;
+}
+#game .pin.companion:before,
+#game .pin.companion:after {
+  display: inline-block;
+  vertical-align: middle;
+  content: '';
+  width: 0.26em;
+  height: 0.26em;
+  background: #cbaa6c;
+  transform: rotate(45deg);
+  margin: 0 0.55em;
+}
+#hud .location {
+  color: #fff0c4;
+  letter-spacing: 0.11em;
+  padding: 0.38em 2.13em;
+  background: linear-gradient(90deg, transparent, #17151cec 19%, #151319ed 81%, transparent);
+  text-shadow: 0 0.1em 0.08em #110a0b;
+  border: 0;
+}
+#hud .location:before,
+#hud .location:after {
+  position: absolute;
+  left: 3%;
+  width: 94%;
+  height: 1px;
+  content: '';
+  background: linear-gradient(90deg, transparent, #ac8852, #f9dd95, #ac8852, transparent);
+}
+#hud .location:before {
+  top: 0;
+}
+#hud .location:after {
+  bottom: 0;
+}
+#hud .location b .ico {
+  filter: sepia(1) saturate(1.75) brightness(1.12);
+}
+#hud .avatar {
+  background: radial-gradient(circle at center, #685144, #30252a);
+  border-color: #d0a160;
+  box-shadow:
+    0 0 0 2px #0b0a10,
+    0 0 0 3px #96744666,
+    0 0.21em 0.55em #0a070dcc;
+}
+#hud .money b {
+  color: #ffe09b;
+}
+#hud .gauge {
+  box-shadow:
+    0 0 0 0.08em #131114,
+    0 0.15em 0.17em #0005;
+}
+#hud .gauge.green i {
+  background: linear-gradient(#c6e68a, #78974c);
+}
+#hud .gauge.blue i {
+  background: linear-gradient(#9bddfb, #407fbb);
+}
+#hud .weapon,
+#hud .spell button,
+#hud .potion button,
+#hud .nail,
+#hud .guard,
+#game #tools .round,
+#hud .journey-actions button,
+#hud .atlas {
+  background: linear-gradient(160deg, #2c2927ec, #13121bec 70%);
+  border: 1px solid #bba6789c;
+  box-shadow:
+    inset 0 0 0 0.12em #1713168f,
+    inset 0 0.16em 0.01em #fff2,
+    0 0.11em 0.4em #0c0914af;
+  color: #f6e6be;
+}
+#hud .weapon b {
+  color: #ffe3a3;
+}
+#hud .atlas {
+  background: radial-gradient(ellipse at center, #2f2b25eb, #0b0c12ee);
+}
+#hud .journey-actions button:hover,
+#hud .potion button:hover,
+#hud .weapon:hover,
+#hud .atlas:hover,
+#game #tools .round:hover,
+#hud .spell button:hover {
+  border-color: #ffedac;
+  filter: brightness(1.24);
+}
+#hud .journey-actions button {
+  font-size: 0.79em;
+  padding: 0.38em 0.72em;
+}
+#hud .tip {
+  background: linear-gradient(90deg, transparent, #171512e3 16%, #13121aeb 84%, transparent);
+  color: #ffe8b4;
+  padding: 0.59em 1.48em;
+  letter-spacing: 0.018em;
+}
+#hud .use {
+  background: linear-gradient(#51402bf2, #191610f2);
+  border-color: #e6c881;
+  box-shadow:
+    0 0 0 2px #160f13b3,
+    inset 0 0 0 0.14em #fbc66429,
+    0 0 1.23em #eba5504d;
+}
+#hud .notice {
+  color: #fff1bd;
+  background: linear-gradient(90deg, transparent, #45151bea 17%, #5c1e1aea 81%, transparent);
+}
+#hud .transition-name {
+  font-size: 1.08em;
+  top: 12.4%;
+  padding-block: 0.35em;
+  letter-spacing: 0.22em;
+  background: linear-gradient(90deg, transparent, #151219b8, transparent);
+}
+#hud .boss {
+  bottom: 2.65%;
+  gap: 0.21em;
+  padding: 0.57em 0.5em;
+  background: linear-gradient(90deg, transparent, #151016cd 17%, #151016ce 84%, transparent);
+}
+#hud .boss > div:not(.poise) {
+  height: 0.55em;
+  border: 1px solid #c2a87a;
+  box-shadow: 0 0 0 1px #180f14;
+  background: #291b20;
+}
+#hud .boss > div:not(.poise) span:not(.ward) {
+  background: linear-gradient(#f46346, #ae2722 33%, #d13c2a 65%, #841b20);
+}
+#hud .boss b {
+  color: #fdf2d2;
+  letter-spacing: 0.061em;
+}
+#hud .boss .poise span {
+  background: #ffe28c;
+}
+#game .overlay {
+  background: radial-gradient(transparent, #08060ccc);
+  backdrop-filter: blur(3px);
+}
+#game .panel {
+  background:
+    radial-gradient(ellipse at 48% -5%, #40372afc, transparent 54%),
+    linear-gradient(145deg, #211f24fc, #15151bfc);
+  color: #efe8d5;
+  border-color: #9f834b;
+  box-shadow:
+    inset 0 0 0 0.21em #141318,
+    inset 0 0 0 calc(0.21em + 1px) #ba9c6280,
+    0 0.74em 3em #040309ab;
+}
+#game .panel h2 {
+  color: #f9dfa3;
+  letter-spacing: 0.08em;
+}
+#game .panel p {
+  color: #e3d6ba;
+}
+#game .option:not(.active):not(:hover),
+#game .gift:not(.active):not(:hover),
+#game .panel .item,
+#game .panel .storybox {
+  background: #110e1494;
+  color: #ede0c3;
+  border-color: #977c4e7b;
+}
+#game .option:not(.active) small,
+#game .gift:not(.active) small,
+#game .panel .item small {
+  color: #d5c6b1;
+}
+#game .panel .item.carried {
+  border-color: #ffe094;
+}
+#game .dialogue .speech {
+  font-size: 1.08em;
+  line-height: 1.83;
+  color: #ffedc8;
+  margin: 0.4em 0 0.75em;
+}
+#game .dialogue .storybox {
+  padding: 1em 1.4em;
+  line-height: 1.52;
+  margin: 0.37em 0 0.94em;
+}
+#game .dialogue .storybox .ico {
+  filter: sepia(0.86);
+  flex-shrink: 0;
+}
+#game .ledger .fullmap {
+  background: radial-gradient(#29252b, #110e14);
+  border: 1px solid #a2895363;
+  cursor: zoom-in;
+}
+#game .ledger .fullmap:hover {
+  border-color: var(--gold);
+}
+#game .panel.chart {
+  width: min(64em, 93vw);
+  padding: 0.95em;
+  max-height: 94vh;
+}
+#game .chart .fullmap {
+  width: 100%;
+  height: auto;
+  max-height: 66vh;
+  background: #100e13b8;
+}
+#game .chart .fullmap svg {
+  width: 100%;
+  height: min(64vh, 51em);
+  max-height: 64vh;
+}
+#game .chart p {
+  margin: 0.26em auto;
+}
+#game .ledger .badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38em;
+  justify-content: center;
+}
+#game .ledger .badges span {
+  border: 1px solid #a081545e;
+  background: #3d31276c;
+  color: #f5d096;
+  font-size: 0.87em;
+  padding: 0.12em 0.41em;
+}
+@media (min-aspect-ratio: 6/5) {
+  #game .cards.four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #game .cards.four .gift {
+    padding-inline: 0.53em;
+  }
+  #game .cards.four strong {
+    font-size: 1.05em;
+  }
+}
+@media (max-aspect-ratio: 6/5) {
+  #game .cards.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #hud .journey-actions button {
+    font-size: 0.8em;
+  }
+  #hud .transition-name {
+    top: 24%;
+    max-width: 100vw;
+    font-size: 0.96em;
+  }
+  #hud .location {
+    padding: 0.39em 1.56em;
+  }
+  #hud .notice {
+    letter-spacing: 0;
+  }
+  #game .pin.companion:before,
+  #game .pin.companion:after {
+    display: none;
+  }
+  #game .pin.companion {
+    font-size: 12px;
+  }
+}

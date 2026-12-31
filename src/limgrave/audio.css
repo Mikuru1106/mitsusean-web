@@ -1,0 +1,83 @@
+#game .voice-caption {
+  position: absolute;
+  z-index: 35;
+  top: max(16%, calc(58px + env(safe-area-inset-top)));
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90%;
+  width: max-content;
+  padding: .32em 2.2em;
+  background: linear-gradient(90deg, transparent, #10100bda 12%, #10100bda 88%, transparent);
+  font-size: clamp(13px, 1.8vh, 19px);
+  color: #f4e6c0;
+  text-align: center;
+  text-shadow: 0 1px 2px black;
+  pointer-events: none;
+}
+#game .panel .settings:has([data-setting="voice"]) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .2em .65em;
+}
+#game .panel .settings label:has([type="range"]) {
+  grid-column: 1/-1;
+}
+#game .panel .settings label:has([type="checkbox"]) {
+  font-size: .92em;
+  white-space: nowrap;
+}
+#game #pull-controls {
+  grid-column: 1/-1;
+  color: #dec696;
+  padding: .36em .64em;
+  background: #100e0b69;
+}
+#game #pull-controls label {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) 5.5em;
+  align-items: center;
+  gap: .48em;
+  padding: .32em 0;
+}
+#game #pull-controls output { text-align: right; font-variant-numeric: tabular-nums }
+#game #pull-controls input { min-width: 0; width: 100%; accent-color: #c3a36d }
+#game #pull-controls button { font-size: .9em; min-height: 2em }
+#game .local-score {
+  width: 100%;
+  margin: .65em 0 .3em;
+  color: #ebd5ac;
+  font-size: .93em;
+  border-top: 1px solid #b99a624b;
+}
+#game .local-score summary { padding: .66em 0; cursor: pointer }
+#game .local-score small { color: #bfab89 }
+#game .local-score fieldset {
+  display: grid;
+  gap: .62em;
+  min-inline-size: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+#game .local-score div { display: flex; gap: .5em; align-items: center }
+#game #score-status { font-size: .85em; max-width: 47%; color: #dac38d }
+#game .local-score button {
+  flex: 1;
+  padding: .5em .15em;
+  color: #e2c99b;
+  border: 1px solid #b99a624b;
+  background: #382f26;
+  cursor: pointer;
+}
+#game .local-score button:hover { border-color: #ceae65 }
+#game .panel:has(.settings) :focus-visible {
+  outline: 2px solid #e6be76;
+  outline-offset: 2px;
+}
+@media (max-height:500px) {
+  #game .voice-caption { top: 23%; font-size: 12px }
+}
+@media (max-width:420px) {
+  #game .panel .settings:has([data-setting="voice"]) { gap: .12em .2em }
+  #game .panel .settings label:has([type="checkbox"]) { font-size: .82em; gap: .18em }
+}

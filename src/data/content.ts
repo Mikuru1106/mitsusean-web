@@ -1,21 +1,23 @@
 import { asset } from '../lib/asset';
+
 export const profile = {
   name: '水聖安',
-  nameJP: 'Mizusean',
+  nameJP: 'Mitsusean',
   //emoji: '💧',
   /** B站账号 mid,数据观测与头像均以此为准 */
   mid: 431115683,
   /** B站真实头像(2026-08-29 取自 card 接口 face 字段) */
   avatar:
     'https://i2.hdslb.com/bfs/face/0da9945a3550ac3d3491814a85c83fa5f09e9e9b.jpg',
+  /** 可填入自定义透明图覆盖首页的 B 站封面。 */
   banner: '',
   bio: '泥豪人类！天天开心哦¯꒳¯',
-  longBio: `这里是水聖安的非官方应援站 ✨
+  longBio: `欢迎翻开小安的时光簿 ✨
 
 她的声音像清泉流过心间，既有水的温柔，也有圣洁的力量。
 每一首歌都是一次心灵的旅行，每一个音符都承载着真挚的情感。
 
-本站由喜爱水聖安的粉丝创建与维护，汇总了她的歌曲切片、社交链接与相关资讯。
+本站由喜爱水聖安的粉丝创建与维护，汇总了她的作品、二创合集、社交链接与相关资讯。
 希望能让更多人认识这位闪闪发光的歌者。`,
   social: {
     bilibili: { url: 'https://space.bilibili.com/431115683', label: 'B站主页' },
@@ -277,10 +279,11 @@ export const songs: Song[] = [
 
 export const navLinks = [
   { label: '首页', path: '#hero' },
-  { label: 'Room', path: '#about' },
-  { label: '歌曲切片', path: '#songs' },
-  { label: '数据观测', path: '#observatory' },
-  { label: '抽奖机', path: '#lottery' },
+  { label: '游戏屋', path: '#about' },
+  { label: '伴学时光', path: '#study' },
+  { label: '二创画廊', path: '#creations' },
+  { label: '成长记录', path: '#observatory' },
+  { label: '回忆相册', path: '#lottery' },
 ];
 
 export interface Track {

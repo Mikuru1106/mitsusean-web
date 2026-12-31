@@ -1,0 +1,490 @@
+#game .ceremony,
+#game .sky-hour,
+#game .ceremony > * {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#game .sky-hour {
+  z-index: 1;
+  transition: background 0.76s ease;
+  mix-blend-mode: screen;
+}
+#game .sky-hour[data-tone='1'] {
+  background: linear-gradient(116deg, #ffc4720d, transparent 53%);
+}
+#game .sky-hour[data-tone='2'] {
+  background: linear-gradient(156deg, #ffdfa421, #e7cda406 71%);
+}
+#game .sky-hour[data-tone='3'] {
+  background: linear-gradient(135deg, #1316474f, #10133169);
+  mix-blend-mode: multiply;
+}
+#game .ceremony {
+  z-index: 5;
+  overflow: hidden;
+  isolation: isolate;
+  --banner-in: 0;
+  --quiet: 0;
+  --rays: 0;
+  --reveal: 0;
+  --spacing: 0.07em;
+  --travel: 0em;
+}
+#game:not(.playing) .ceremony,
+#game .ceremony[hidden],
+#game .ribbon[hidden] {
+  display: none;
+}
+#game .veiling {
+  background: radial-gradient(ellipse, #28251c, #080809 80%);
+}
+#game .veiling.fog {
+  background: radial-gradient(ellipse at 50% 52%, #efd498, #987138 48%, #2e2113);
+}
+#game .ceremony canvas {
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  image-rendering: pixelated;
+}
+#game .ceremony .ribbon {
+  font-family: SimSun, 'Songti SC', 'STSong', serif;
+  text-shadow: 0 0.08em 0.13em #000;
+  color: #f5dfb6;
+}
+#game .ribbon.event-boss::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    #070608e3 0%,
+    #09080bc9 8%,
+    transparent 34%,
+    transparent 63%,
+    #0e0b0ac7 91%,
+    #070606e8
+  );
+  opacity: var(--quiet);
+}
+#game .ribbon.event-boss::after {
+  content: '';
+  position: absolute;
+  inset: 8% -8%;
+  background: radial-gradient(ellipse 75% 24%, #f6cb68aa, transparent);
+  opacity: var(--rays);
+  mix-blend-mode: screen;
+}
+#game .lord-name {
+  position: absolute;
+  top: 8.6%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #f3dfb8;
+  font-size: clamp(17px, min(2.06vw, 3.7vh), 50px);
+  letter-spacing: 0.24em;
+  opacity: var(--quiet);
+}
+#game .epitaph {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 31%;
+  height: 36%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  background: linear-gradient(180deg, transparent, #0b08058f 22%, #080605d9 48%, #0d0806b0 69%, transparent);
+  opacity: var(--banner-in);
+}
+#game .epitaph strong {
+  position: relative;
+  font:
+    400 min(5.85vw, 10vh) / 1 'Times New Roman',
+    Georgia,
+    serif;
+  letter-spacing: var(--spacing);
+  text-align: center;
+  white-space: nowrap;
+  color: #edc974;
+  text-shadow:
+    0 2px 6px #000,
+    0 0.07em 0.24em #050402,
+    0 0 0.39em #f7b94275;
+  transform: translateY(calc(var(--travel) * 0.22));
+  filter: brightness(var(--burn));
+}
+#game .tier-2 .epitaph strong {
+  color: #f7cf6e;
+  text-shadow:
+    0 1px 4px #000,
+    0 0 0.28em #ffb239bd;
+}
+#game .tier-1 .epitaph strong {
+  font-size: min(5.35vw, 9.6vh);
+}
+#game .epitaph strong::after,
+#game .epitaph strong::before {
+  content: '';
+  position: absolute;
+  left: -13%;
+  right: -13%;
+  height: 1px;
+  top: -0.31em;
+  transform: scaleX(var(--rule));
+  background: linear-gradient(90deg, transparent, #b49655b0 31%, #f0d79eb3, #b88b4796 73%, transparent);
+}
+#game .epitaph strong::after {
+  top: auto;
+  bottom: -0.33em;
+}
+#game .relic-card {
+  position: absolute;
+  left: 50%;
+  top: 66.4%;
+  transform: translate(-50%, calc((1 - var(--reveal)) * 13px));
+  color: #f2e5cf;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.93em;
+  background: linear-gradient(90deg, transparent, #12110eee 14%, #100e0aed 84%, transparent);
+  font-size: clamp(15px, min(1.88vw, 3.41vh), 39px);
+  line-height: 1.45;
+  width: min(49vw, 26em);
+  padding: 0.68em 2em;
+  text-align: left;
+  opacity: var(--reveal);
+}
+#game .relic-card:before,
+#game .relic-card:after {
+  content: '';
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  height: 1px;
+  top: 0;
+  background: linear-gradient(90deg, transparent, #b2955b, #d3bd87, #846739, transparent);
+}
+#game .relic-card:after {
+  top: auto;
+  bottom: 0;
+}
+#game .relic-card .cer-icon {
+  font-size: 1.64em;
+  display: grid;
+  place-items: center;
+  color: #ecc36e;
+  flex: none;
+}
+#game .relic-card b,
+#game .relic-card small,
+#game .relic-card em {
+  display: block;
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: 0.11em;
+}
+#game .relic-card small {
+  color: #d4b271;
+  font-size: 0.65em;
+  letter-spacing: 0.18em;
+}
+#game .relic-card em {
+  color: #d8c9af;
+  font-size: 0.71em;
+  letter-spacing: 0.065em;
+}
+#game .blessing {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 63.5%;
+  text-align: center;
+  letter-spacing: 0.16em;
+  font-size: clamp(14px, min(1.73vw, 3.39vh), 37px);
+  opacity: var(--reveal);
+  background: linear-gradient(90deg, transparent 16%, #17120ea8 39%, #17120ea8 61%, transparent 84%);
+  padding: 0.36em;
+}
+#game .ribbon:is(.event-grace, .event-rune) .epitaph strong {
+  font-size: min(4.64vw, 8.02vh);
+}
+#game .ribbon.event-grace .epitaph strong {
+  color: #ffe393;
+}
+#game .ribbon:is(.event-grace, .event-rune) .epitaph {
+  top: 54%;
+  height: 25%;
+}
+#game .ribbon:is(.event-grace, .event-rune) .blessing {
+  top: 76.1%;
+  font-size: clamp(13px, min(1.6vw, 3vh), 34px);
+}
+#game .restored-sigil {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  transform: translateX(-50%) scale(var(--rule));
+  opacity: var(--banner-in);
+  font-size: min(7vw, 12vh);
+  filter: drop-shadow(0 0 0.14em #ffb829);
+}
+#game .ribbon.event-rune:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse, #160f0522, #070508c9);
+  opacity: var(--banner-in);
+}
+#game .ribbon.event-recover .epitaph {
+  top: 12%;
+  height: 17%;
+  background: linear-gradient(180deg, transparent, #100d09a8 43%, #100d09a8 57%, transparent);
+}
+#game .ribbon.event-recover .epitaph strong {
+  font-size: min(3.24vw, 5.44vh);
+}
+#game .ribbon.event-recover .blessing {
+  top: 26%;
+  font-size: clamp(13px, min(1.45vw, 2.67vh), 28px);
+}
+#game .ribbon:is(.event-ally, .event-item, .event-message) .relic-card {
+  top: 68%;
+  font-size: clamp(14px, min(1.57vw, 3.07vh), 34px);
+  opacity: var(--banner-in);
+  transform: translate(-50%, var(--travel));
+}
+#game .ribbon.event-message .relic-card {
+  width: min(41em, 84vw);
+  line-height: 1.51;
+  top: 65%;
+  padding: 1em 3em;
+}
+#game .land-name {
+  position: absolute;
+  left: 50%;
+  top: 23%;
+  text-align: center;
+  transform: translate(-50%, var(--travel));
+  opacity: var(--banner-in);
+  font-size: clamp(27px, min(3.86vw, 7.5vh), 88px);
+  line-height: 1.46;
+  white-space: nowrap;
+  width: min(90vw, 16em);
+  background: radial-gradient(ellipse closest-side, #110e0ae6, #1816137d 60%, transparent);
+  padding: 0.39em 0;
+}
+#game .land-name b {
+  font-weight: 400;
+  letter-spacing: calc(0.2em + var(--spacing));
+  color: #fff6de;
+  text-shadow:
+    0 2px 7px #000,
+    0 0 15px #140f08;
+}
+#game .land-name i {
+  display: block;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #f1d695 35%, #fbe9c1, #e6c07c 65%, transparent);
+  transform: scaleX(var(--rule));
+  margin: 0.029em 0 0.144em;
+}
+#game .land-name small {
+  display: block;
+  font-size: 0.43em;
+  letter-spacing: 0.15em;
+  color: #e2d2b8;
+}
+#game:has(.ribbon.event-grace:not([hidden])) #hud .tip,
+#game:has(.ribbon.event-rune:not([hidden])) #hud .tip {
+  visibility: hidden;
+}
+#game.invoking #hud,
+#game.invoking #tools,
+#game.aftermath .pin,
+#game.invoking .pin,
+#game:has(.covenant) #hud,
+#game:has(.covenant) #tools {
+  opacity: 0;
+  pointer-events: none;
+}
+#game.invoking #hud * {
+  pointer-events: none !important;
+}
+#game.area-title #hud .location,
+#game.area-title .transition-name {
+  opacity: 0;
+}
+#game.aftermath .joystick {
+  visibility: hidden;
+}
+#game #hud {
+  transition: opacity 0.16s;
+}
+#game #hud .coin em {
+  color: #ffdf7d;
+  filter: drop-shadow(0 0 0.2em gold);
+  font-style: normal;
+}
+@media (max-aspect-ratio: 11/10) {
+  #game .relic-card,
+  #game .ribbon.event-message .relic-card {
+    width: 97vw;
+    top: 60%;
+  }
+  #game .ribbon:is(.event-ally, .event-item, .event-message) .relic-card {
+    width: 96vw;
+    top: 58%;
+    padding: 1em 2em;
+  }
+  #game .ribbon:is(.event-grace, .event-rune) .epitaph {
+    top: 56%;
+    height: 14%;
+  }
+  #game .ribbon:is(.event-grace, .event-rune) .blessing {
+    top: 67%;
+    font-size: min(3.11vw, 2.55vh);
+    letter-spacing: 0.09em;
+  }
+  #game .lord-name {
+    top: 21%;
+  }
+  #game .ribbon.event-recover .epitaph {
+    top: 21%;
+    height: 11%;
+  }
+  #game .ribbon.event-recover .epitaph strong {
+    font-size: 5.7vw;
+  }
+  #game .ribbon.event-recover .blessing {
+    top: 30%;
+  }
+  #game .land-name {
+    top: 23%;
+    font-size: min(6.6vw, 4.3vh);
+  }
+}
+#game .ribbon.event-boss .relic-card {
+  top: calc(65% - var(--receipt, 0) * 3%);
+}
+#game .victory-ok {
+  position: absolute;
+  top: calc(85.5% - var(--receipt, 0) * 3%);
+  left: 50%;
+  transform: translateX(-50%);
+  min-height: 36px;
+  min-width: 9.6em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  border: 0;
+  border-block: 1px solid #ceb474aa;
+  border-image: linear-gradient(90deg, transparent, #846132, #d9b270, #846132, transparent) 1;
+  background: linear-gradient(90deg, transparent, #0e0c08dd 21%, #161108e6 79%, transparent);
+  font:
+    400 clamp(15px, min(1.52vw, 2.61vh), 31px) / 1.15 SimSun,
+    serif;
+  letter-spacing: 0.13em;
+  color: #f7deb1;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: auto;
+  cursor: pointer;
+  opacity: var(--ack, 0);
+  padding: 0.38em 1.32em;
+}
+#game .victory-ok kbd {
+  font:
+    0.78em/1 Georgia,
+    serif;
+  border: 1px solid #d0a96caa;
+  padding: 0.18em 0.3em;
+  background: #19170c;
+}
+#game .victory-ok:disabled {
+  pointer-events: none;
+}
+#game .victory-ok:hover,
+#game .victory-ok:focus-visible {
+  background: linear-gradient(90deg, transparent, #5c4526ec 32%, #614722ec 68%, transparent);
+  color: #fff9de;
+}
+@media (pointer: coarse) {
+  #game .victory-ok kbd {
+    display: none;
+  }
+  #game .victory-ok {
+    min-height: 42px;
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  #game .ribbon.event-boss .relic-card {
+    top: calc(60% - var(--receipt, 0) * 1.6%);
+    padding: 1em 0.87em;
+  }
+  #game .victory-ok {
+    top: calc(77% - var(--receipt, 0) * 1.6%);
+  }
+}
+@media (max-height: 440px) and (min-aspect-ratio: 11/10) {
+  #game .ribbon.event-boss .relic-card {
+    top: calc(62% - var(--receipt, 0) * 1.2%);
+    font-size: clamp(12px, 3.72vh, 16px);
+    width: 73vw;
+    line-height: 1.28;
+    padding: 0.4em 1.23em;
+  }
+  #game .victory-ok {
+    top: calc(83% - var(--receipt, 0) * 1.2%);
+    min-height: clamp(32px, 11vh, 42px);
+  }
+}
+#game .restored-sigil svg path {
+  --stroke: clamp(0, (var(--trace) * 2 - var(--offset, 0)), 1);
+  opacity: calc(0.12 + 0.88 * var(--stroke));
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--stroke));
+  color: #ffe49b;
+}
+#game .godrick-rune.dormant {
+  color: #b2a38c;
+  filter: drop-shadow(0 1px 2px #0c0a08);
+}
+#game .godrick-rune.dormant path:last-child {
+  opacity: 0.45;
+}
+#game .cer-icon .godrick-rune {
+  width: 1.53em;
+  height: 1.53em;
+}
+#game .restored-sigil .godrick-rune {
+  filter: drop-shadow(0 0 0.02em #fffad9) drop-shadow(0 0 0.09em #de8523);
+}
+@media (pointer: coarse) and (min-aspect-ratio: 11/10) {
+  #game .ribbon:is(.event-grace, .event-rune) .epitaph {
+    top: 12.8%;
+    height: 18.5%;
+  }
+  #game .ribbon:is(.event-grace, .event-rune) .epitaph strong {
+    font-size: min(3.4vw, 6.1vh);
+  }
+  #game .ribbon:is(.event-grace, .event-rune) .blessing {
+    top: 29.6%;
+    font-size: min(1.57vw, 3.12vh);
+    letter-spacing: 0.093em;
+  }
+  #game .restored-sigil {
+    top: 1.3%;
+    font-size: 6.4vh;
+  }
+  #game .ribbon:is(.event-ally, .event-item, .event-message) .relic-card {
+    width: 47vw;
+    font-size: min(1.64vw, 3.21vh);
+    gap: 0.48em;
+    top: 61.5%;
+    padding: 0.6em 1.2em;
+    line-height: 1.3;
+  }
+}

@@ -3,16 +3,17 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { asset } from '../lib/asset';
+import { calendarDays, dailyDeltas, lastWeekAverage, recentSnapshots, shiftDay } from '../lib/fanHistory';
 import { songs } from '../data/content';
 import type { BiliSnapshot } from '../data/history';
 import {
   formatNum,
-  recentSnapshots,
   useBiliStats,
   useCountUp,
   type BiliStats,
 } from '../hooks/useBiliStats';
 import { useBiliVideos } from '../hooks/useBiliVideos';
+import SectionHeading from './SectionHeading';
 import '../observatory.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -30,18 +31,6 @@ const mdCN = (iso: string) => {
 };
 /** 2026-10-17 → 10/17 */
 const mdShort = (iso: string) => iso.slice(5).replace('-', '/');
-/** 两个日期间的自然日跨度（含首尾） */
-const spanDays = (from: string, to: string) =>
-  Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000) + 1;
-
-/** 单日涨粉序列 */
-function dailyDeltas(snaps: BiliSnapshot[]) {
-  const out: { date: string; delta: number }[] = [];
-  for (let i = 1; i < snaps.length; i++) {
-    out.push({ date: snaps[i].date, delta: snaps[i].followers - snaps[i - 1].followers });
-  }
-  return out;
-}
 
 /** 峰值日：单日涨粉最大的一天 */
 function peakOf(deltas: { date: string; delta: number }[]) {
@@ -59,22 +48,9 @@ function lastCapturedDate(snaps: BiliSnapshot[], key: 'views' | 'likes' | 'video
   return null;
 }
 
-/** 「今天多了 +N 个」/「最近 N 天多了 +N 个」 */
-function deltaPhrase(delta: number, gapDays: number, isToday: boolean) {
-  if (gapDays > 1) {
-    return (
-      <>
-        ，最近 {gapDays} 天多了 <b>{fmt(Math.abs(delta))}</b> 个。
-      </>
-    );
-  }
+function deltaPhrase(delta: number) {
   if (delta === 0) return <>，今天没什么变化。</>;
-  return (
-    <>
-      ，{isToday ? '今天' : '最近一天'}
-      {delta > 0 ? '多了' : '少了'} <b>{fmt(Math.abs(delta))}</b> 个。
-    </>
-  );
+  return <>，今天{delta > 0 ? '多了' : '少了'} <b>{fmt(Math.abs(delta))}</b> 个。</>;
 }
 
 /* ==================================================
@@ -110,13 +86,13 @@ function KpiCard({
         {fmt(shown)}
         {unit ? <span className="k-unit">{unit}</span> : null}
       </p>
-      {flat ? (
+      {flat && week === undefined ? (
         <p className="k-delta is-flat">{note ?? '待采集'}</p>
       ) : (
         <p className="k-delta">
-          {fmtSigned(daily)}
+          {flat ? '--' : fmtSigned(daily)}
           <span>
-            {' '}/ 日{week != null ? ` · 7日 ${fmtSigned(week)}` : ''}
+            {' '}/ 日{week !== undefined ? ` · 7日 ${week === null ? '--' : fmtSigned(week)}` : ''}
           </span>
         </p>
       )}
@@ -146,8 +122,9 @@ function buildPoints(data: BiliSnapshot[]): Pt[] {
   const span = max - min || 1;
   const iw = CHART_W - PAD.l - PAD.r;
   const ih = CHART_H - PAD.t - PAD.b;
-  return data.map((d, i) => ({
-    x: +(PAD.l + (i / Math.max(1, data.length - 1)) * iw).toFixed(2),
+  const days = Math.max(1, calendarDays(data[0].date, data[data.length - 1].date));
+  return data.map((d) => ({
+    x: +(PAD.l + (calendarDays(data[0].date, d.date) / days) * iw).toFixed(2),
     y: +(PAD.t + (1 - (d.followers - min) / span) * ih).toFixed(2),
     date: d.date,
     followers: d.followers,
@@ -174,37 +151,53 @@ function GrowthChart({
   range,
 }: {
   stats: BiliStats;
-  range: 30 | 90;
+  range: 30 | 'all';
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const lineRef = useRef<SVGPathElement>(null);
   const areaRef = useRef<SVGPathElement>(null);
 
-  const data = useMemo(() => recentSnapshots(stats, range), [stats, range]);
+  const data = useMemo(() => recentSnapshots(stats.snapshots, range, stats.today), [stats, range]);
   const pts = useMemo(() => buildPoints(data), [data]);
-  const line = useMemo(() => smoothPath(pts), [pts]);
-  const area = useMemo(
-    () =>
-      pts.length > 1
-        ? `${line} L ${pts[pts.length - 1].x} ${CHART_H - PAD.b} L ${pts[0].x} ${CHART_H - PAD.b} Z`
-        : '',
-    [line, pts],
-  );
+  // 保留缺失日期对应的横向距离。线和填充都只在连续日期之间绘制。
+  const { line, area, isolated } = useMemo(() => {
+    const sections: Pt[][] = [];
+    for (const point of pts) {
+      const section = sections.at(-1);
+      if (!section || calendarDays(section[section.length - 1].date, point.date) > 1) {
+        sections.push([point]);
+      } else {
+        section.push(point);
+      }
+    }
+    const lines: string[] = [];
+    const areas: string[] = [];
+    const isolated: Pt[] = [];
+    for (const section of sections) {
+      if (section.length === 1) {
+        if (section[0] !== pts.at(-1)) isolated.push(section[0]);
+        continue;
+      }
+      const path = smoothPath(section);
+      const bottom = CHART_H - PAD.b;
+      lines.push(path);
+      areas.push(`${path} L ${section[section.length - 1].x} ${bottom} L ${section[0].x} ${bottom} Z`);
+    }
+    return { line: lines.join(' '), area: areas.join(' '), isolated };
+  }, [pts]);
 
   const summary = useMemo(() => {
     if (pts.length < 2) return null;
     const first = pts[0];
     const last = pts[pts.length - 1];
-    let maxDaily = 0;
-    for (let i = 1; i < pts.length; i++) {
-      maxDaily = Math.max(maxDaily, pts[i].followers - pts[i - 1].followers);
-    }
+    const deltas = dailyDeltas(pts);
+    const maxDaily = deltas.length ? Math.max(...deltas.map(d => d.delta)) : null;
     return { first, last, gain: last.followers - first.followers, maxDaily };
   }, [pts]);
 
   useEffect(() => {
     const path = lineRef.current;
-    if (!path) return;
+    if (!path || !line) return;
     const len = path.getTotalLength();
     const tl = gsap.timeline();
     tl.fromTo(
@@ -234,7 +227,7 @@ function GrowthChart({
   }, [data]);
 
   const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (pts.length < 2) return;
+    if (!pts.length) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * CHART_W;
     let best = 0;
@@ -250,7 +243,8 @@ function GrowthChart({
   };
 
   const hp = hover != null ? pts[hover] : null;
-  const hpPrev = hover != null && hover > 0 ? pts[hover - 1] : null;
+  const hpPrev = hp && hover != null && hover > 0 &&
+    calendarDays(pts[hover - 1].date, hp.date) === 1 ? pts[hover - 1] : null;
 
   return (
     <article className="obs-card obs-pad">
@@ -310,8 +304,12 @@ function GrowthChart({
             />
           )}
 
+          {isolated.map(p => <circle key={p.date} cx={p.x} cy={p.y} r="2.5" fill="#241f2e" />)}
+          {pts.length === 0 && (
+            <text x="50%" y="50%" textAnchor="middle" fill="#b6b2c4">最近 30 日暂无记录</text>
+          )}
           {/* 末端点：青柠 */}
-          {pts.length > 1 && (
+          {pts.length > 0 && (
             <g>
               <circle cx={pts[pts.length - 1].x} cy={pts[pts.length - 1].y} r="9" fill="rgba(217,242,124,.55)" />
               <circle
@@ -341,6 +339,9 @@ function GrowthChart({
           )}
 
           {/* x 轴 */}
+          {pts.length === 1 && (
+            <text x={pts[0].x} y={CHART_H - 8} fill="#b6b2c4" fontSize="9.5">{mdShort(pts[0].date)}</text>
+          )}
           {pts.length > 1 && (
             <>
               <text x={pts[0].x} y={CHART_H - 8} fill="#b6b2c4" fontSize="9.5" fontFamily="ui-monospace,Consolas,monospace">
@@ -388,7 +389,7 @@ function GrowthChart({
             区间增幅 <b className="is-up">{fmtSigned(summary.gain)}</b>
           </span>
           <span>
-            最大单日 <b>+{fmt(summary.maxDaily)}</b>
+            最大单日 <b>{summary.maxDaily === null ? '--' : fmtSigned(summary.maxDaily)}</b>
           </span>
         </div>
       )}
@@ -408,38 +409,28 @@ const HEAT_COLORS = [
 ];
 
 function HeatCard({ stats }: { stats: BiliStats }) {
-  const { cells, recorded, rows } = useMemo(() => {
+  const { cells, recorded, rows, average } = useMemo(() => {
     const deltas = dailyDeltas(stats.snapshots);
-    const sorted = deltas.map((d) => Math.max(0, d.delta)).sort((a, b) => a - b);
+    const sorted = deltas.map((d) => d.delta).sort((a, b) => a - b);
     const q = (p: number) => sorted[Math.min(sorted.length - 1, Math.floor(p * (sorted.length - 1)))] ?? 0;
     const [t1, t2, t3, t4] = [q(0.15), q(0.4), q(0.65), q(0.85)];
     const level = (v: number) => (v >= t4 ? 4 : v >= t3 ? 3 : v >= t2 ? 2 : v >= t1 ? 1 : 0);
 
-    const pad = (13 - (deltas.length % 13)) % 13;
-    const list: ({ date: string; delta: number; level: number } | null)[] = [
-      ...Array.from({ length: pad }, () => null),
-      ...deltas.map((d) => ({ ...d, delta: Math.max(0, d.delta), level: level(d.delta) })),
-    ];
-    return { cells: list, recorded: deltas.length, rows: Math.max(1, list.length / 13) };
-  }, [stats]);
-
-  // 一句话观察：峰值之后涨速是之前的几倍
-  const observation = useMemo(() => {
-    const snaps = stats.snapshots;
-    if (snaps.length < 3) return null;
-    const deltas = dailyDeltas(snaps);
-    const peak = peakOf(deltas);
-    const peakIdx = deltas.findIndex((d) => d.date === peak.date);
-    if (peakIdx < 0) return null;
-    const peakAt = snaps[peakIdx + 1];
-    const beforeN = Math.min(peakIdx + 1, 10);
-    const before = beforeN > 0 ? (peakAt.followers - snaps[peakIdx + 1 - beforeN].followers) / beforeN : 0;
-    const afterN = deltas.length - 1 - peakIdx;
-    const after = afterN > 0 ? (snaps[snaps.length - 1].followers - peakAt.followers) / afterN : 0;
+    const first = stats.snapshots[0].date;
+    const days = calendarDays(first, stats.latest.date);
+    const values = new Map(deltas.map(d => [d.date, d.delta]));
+    const pad = (13 - days % 13) % 13;
+    const cells = Array.from({ length: days + pad }, (_, i) => {
+      if (i < pad) return null;
+      const date = shiftDay(first, i - pad + 1);
+      const delta = values.get(date);
+      return { date, delta, color: delta == null ? 'transparent' : HEAT_COLORS[level(delta)] };
+    });
     return {
-      peakDate: peak.date,
-      after: Math.round(after),
-      ratio: before > 0 ? after / before : 0,
+      cells,
+      recorded: deltas.length,
+      rows: Math.max(1, cells.length / 13),
+      average: lastWeekAverage(deltas, stats.today),
     };
   }, [stats]);
 
@@ -459,8 +450,8 @@ function HeatCard({ stats }: { stats: BiliStats }) {
         {cells.map((c, i) => (
           <i
             key={c?.date ?? `empty-${i}`}
-            style={{ background: c ? HEAT_COLORS[c.level] : 'rgba(38,28,58,.045)' }}
-            title={c ? `${mdShort(c.date)} · ${fmtSigned(c.delta)}` : '尚未记录'}
+            style={{ background: c?.color ?? 'rgba(38,28,58,.045)' }}
+            title={c ? `${mdShort(c.date)} · ${c.delta == null ? '尚未记录' : fmtSigned(c.delta)}` : undefined}
           />
         ))}
       </div>
@@ -473,22 +464,14 @@ function HeatCard({ stats }: { stats: BiliStats }) {
         <span>多</span>
       </div>
 
-      {observation && (
-        <p className="obs-note-line">
-          <span className="bullet" />
-          <span>
-            {observation.ratio >= 1.15 ? (
-              <>
-                {mdCN(observation.peakDate)}之后，日均涨粉是之前的 <b>{observation.ratio.toFixed(1)}</b> 倍。
-              </>
-            ) : (
-              <>
-                最近日均 <b>{fmtSigned(observation.after)}</b>，慢慢涨潮。
-              </>
-            )}
-          </span>
-        </p>
-      )}
+      <p className="obs-note-line">
+        <span className="bullet" />
+        <span>
+          {average == null ? '近 7 天数据不完整，暂无日均。' : (
+            <>截至昨日，近 7 天日均 <b>{fmtSigned(average)}</b>。</>
+          )}
+        </span>
+      </p>
     </article>
   );
 }
@@ -550,34 +533,22 @@ function TopClips() {
 export default function Observatory() {
   const stats = useBiliStats();
   const rootRef = useRef<HTMLElement>(null);
-  const [range, setRange] = useState<30 | 90>(90);
+  const [range, setRange] = useState<30 | 'all'>('all');
 
   const intro = useMemo(() => {
     const snaps = stats.snapshots;
     if (snaps.length < 2) return null;
     const first = snaps[0];
     const last = snaps[snaps.length - 1];
-    const prev = snaps[snaps.length - 2];
-    const day = spanDays(first.date, last.date);
-    const peak = peakOf(dailyDeltas(snaps.slice(-31)));
-
-    const now = new Date();
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const todayIso = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-    const currentDate = stats.live ? todayIso : last.date;
-
-    const lastDelta = last.followers - prev.followers;
-    const gapDays = Math.max(1, spanDays(prev.date, currentDate) - 1);
-
+    const start = shiftDay(stats.today, -29);
+    const peak = peakOf(dailyDeltas(snaps).filter(d => d.date >= start));
     return {
-      day,
+      day: calendarDays(first.date, last.date) + 1,
       peakDate: peak.date,
       peakDelta: peak.delta,
       peakIsLatest: peak.date === last.date,
       followers: last.followers,
-      lastDelta,
-      gapDays,
-      isToday: currentDate === todayIso,
+      lastDelta: stats.rate1,
       gain: last.followers - first.followers,
     };
   }, [stats]);
@@ -594,68 +565,52 @@ export default function Observatory() {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
       const bands = root.querySelectorAll<HTMLElement>('.obs-band');
-      const pill = root.querySelector<HTMLElement>('.obs-title b');
-      const chars = root.querySelectorAll<HTMLElement>('.obs-t-char');
-      const eyebrow = root.querySelector<HTMLElement>('.obs-eyebrow');
+      const copy = root.querySelector<HTMLElement>('.obs-stage-copy');
       const figure = root.querySelector<HTMLElement>('.obs-figure');
       const blocks = root.querySelectorAll<HTMLElement>('.obs-rv');
 
       const tl = gsap.timeline({
         defaults: { ease: 'power3.out' },
-        scrollTrigger: { trigger: root, start: 'top 78%', once: true },
+        scrollTrigger: { trigger: root, start: 'top 95%', end: 'top 30%', scrub: .18 },
       });
 
-      // 1. 青柠斜带从左铺开
+      // 标题使用全站统一的滚动动画，色条、数据摘要和立绘依次入场。
       tl.from(bands, { scaleX: 0, opacity: 0, duration: 1.1, stagger: 0.1, transformOrigin: 'left center' }, 0)
-        // 2. 小标题先淡入
-        .from(eyebrow, { opacity: 0, y: 10, duration: 0.6 }, 0.1)
-        // 3. 标题逐字自下翻起
-        .from(
-          chars,
-          { opacity: 0, yPercent: 46, rotateX: -85, duration: 0.85, stagger: 0.035 },
-          0.3,
-        )
-        // 4. 胶囊整块弹出（像贴纸贴上去）
-        .from(
-          pill,
-          { opacity: 0, scale: 0.82, y: 8, duration: 0.6, ease: 'back.out(2)', transformOrigin: 'left center' },
-          0.62,
-        )
-        // 5. 立绘从卡片后面升上来
-        .from(figure, { y: 76, opacity: 0, duration: 1.15 }, 0.5)
-        // 6. 其余块顺次跟进
-        .from(blocks, { y: 26, autoAlpha: 0, duration: 0.9, stagger: 0.08 }, 0.72);
+        .from(copy, { opacity: 0, y: 18, duration: 0.85 }, 0.25)
+        .from(figure, { y: 76, opacity: 0, duration: 1.15 }, 0.5);
+
+      // 位移只作用于整组，卡片仅错峰淡入，避免与单卡的悬停过渡争用 transform。
+      blocks.forEach(block => {
+        const items = block.classList.contains('obs-kpis') ? block.children : block;
+        gsap.timeline({
+          defaults: { duration: .6, ease: 'power3.out' },
+          scrollTrigger: { trigger: block, start: 'top 98%', end: 'top 70%', scrub: .15 },
+        })
+          .fromTo(block, { y: 22 }, { y: 0 }, 0)
+          .fromTo(items, { opacity: 0 }, { opacity: 1, stagger: .07 }, 0);
+      });
     },
     { scope: rootRef },
   );
 
   return (
-    <section id="observatory" ref={rootRef} className="obs-page">
+    <section id="observatory" ref={rootRef} className="obs-page" aria-labelledby="obs-title">
       <div className="obs-wrap">
-        {/* 舞台：标题 + 立绘 */}
+        <SectionHeading id="obs-title" title="B站数据" accent="观测舱"
+          subtitle={`Source Observatory · No.${no}`} />
         <div className="obs-stage">
-          <span className="obs-band" aria-hidden="true" />
-          <span className="obs-band is-soft" aria-hidden="true" />
-
           <div className="obs-stage-copy">
-            <p className="obs-eyebrow">Source Observatory · No.{no}</p>
-            <h2 className="obs-title" aria-label="B站数据观测舱">
-              {'B站数据'.split('').map((c, i) => (
-                <span key={i} className="obs-t-char">
-                  {c}
-                </span>
-              ))}
-              <b>观测舱</b>
-            </h2>
+            <span className="obs-band" aria-hidden="true" />
+            <span className="obs-band is-soft" aria-hidden="true" />
             <p className="obs-lede">
               {intro ? (
                 <>
                   第 <b>{intro.day}</b> 天。
-                  {intro.peakDelta >= 100 && intro.peakDate && !intro.peakIsLatest ? (
+                  {intro.lastDelta != null && intro.peakDelta >= 100 && intro.peakDate && !intro.peakIsLatest ? (
                     <>
                       {mdCN(intro.peakDate)}那一波之后曲线没再落回去 —— 现在是{' '}
                       <b>{formatNum(intro.followers)}</b>
-                      {deltaPhrase(intro.lastDelta, intro.gapDays, intro.isToday)}
+                      {deltaPhrase(intro.lastDelta)}
                     </>
                   ) : (
                     <>
@@ -675,7 +630,7 @@ export default function Observatory() {
                 {stats.live ? 'LIVE · 每小时同步' : `快照 · ${mdShort(stats.updated.slice(0, 10))}`}
               </span>
               <div className="obs-seg" role="group" aria-label="时间区间">
-                {([30, 90] as const).map((r) => (
+                {([30, 'all'] as const).map((r) => (
                   <button key={r} type="button" aria-pressed={range === r} onClick={() => setRange(r)}>
                     {r === 30 ? '30 日' : '全部'}
                   </button>

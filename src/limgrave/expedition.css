@@ -1,0 +1,440 @@
+#stage[data-terrain='meadow']::after,
+#stage[data-terrain='coast']::after,
+#stage[data-terrain='spire']::after {
+  background:
+    radial-gradient(ellipse at center, transparent 57%, #05162756),
+    linear-gradient(0deg, #050b24c9, transparent 16%, transparent 87%, #06092586);
+}
+#game #stage[data-terrain].gaol-duel::after {
+  background: radial-gradient(ellipse at center, transparent 35%, #37285959 72%, #120b26e6);
+}
+#hud .life {
+  align-items: start;
+  left: 1.2em;
+  top: 1.03em;
+  gap: 0.63em;
+}
+#hud .avatar {
+  border: 2px solid #f6cf90;
+  background: linear-gradient(#30223c, #798ca8);
+  width: 4.27em;
+  height: 4.27em;
+  box-shadow:
+    0 0 0 0.14em #171122,
+    inset 0 0 0 0.15em #3e2d2b,
+    0 0.28em 0.78em #0702139d;
+}
+#hud .avatar img {
+  image-rendering: pixelated;
+}
+#hud .hp {
+  margin: 0 0 0.24em;
+}
+#hud .hp i {
+  font-size: 0.95em;
+}
+.gauge {
+  width: 8.5em;
+  height: 0.39em;
+  margin-bottom: 0.25em;
+  box-shadow:
+    0 0 0 0.1em #0a1020,
+    inset 0 0.08em #111526;
+  background: #242639;
+}
+.gauge i {
+  display: block;
+  height: 100%;
+  box-shadow: inset 0 0.08em #ffffff44;
+}
+.gauge.blue i {
+  background: linear-gradient(90deg, #388bda, #77e6ff);
+}
+.gauge.green i {
+  background: linear-gradient(90deg, #3ba77c, #c1f27a);
+}
+#hud .money {
+  font-size: 0.84em;
+  padding-block: 0.13em;
+  background: linear-gradient(90deg, #0b0e23b0 72%, transparent);
+}
+#hud .location {
+  padding-inline: 2.18em;
+  letter-spacing: 0.17em;
+  font-size: 1.08em;
+  background: linear-gradient(90deg, transparent, #101221ed 16%, #101221ed 84%, transparent);
+}
+#hud .potion,
+.guard,
+.nail {
+  display: flex;
+  align-items: center;
+  position: absolute;
+}
+#hud .guard {
+  display: none;
+}
+.potion {
+  top: 6.7em;
+  left: 1.46em;
+  gap: 0.35em;
+  font-size: 0.84em;
+}
+.potion button,
+.nail,
+.guard,
+#hud .weapon,
+#hud .spell button {
+  background: linear-gradient(#212a40ee, #100f21f2);
+  border: 1px solid #c7a26ea8;
+  box-shadow:
+    0 0 0 2px #111324db,
+    inset 0 0.11em #60628068,
+    inset 0 -0.17em #0a0d1a,
+    0 5px 16px #08051255;
+}
+.potion button {
+  padding: 0.33em 0.57em;
+  gap: 0.38em;
+  color: #ffffdc;
+  min-width: 4.6em;
+  min-height: 2.22em;
+}
+.potion button + button {
+  min-width: 2.86em;
+  opacity: 0.84;
+  color: #dfedff;
+}
+.potion button:hover {
+  filter: brightness(1.32);
+}
+.potion .phial {
+  height: 1.47em;
+  width: 1.18em;
+}
+.nail {
+  left: 1.5em;
+  top: 10em;
+  padding: 0.59em 0.68em;
+  color: var(--gold);
+  font-size: 0.85em;
+}
+.pin.locked {
+  color: #ccadb6;
+  border-color: #d86c864a;
+}
+#hud .boss .poise {
+  height: 0.22em;
+  margin: -0.2em auto 0;
+  border: 0;
+  opacity: 0.96;
+}
+#hud .boss .poise span {
+  background: linear-gradient(90deg, #de9343, #fff1a4);
+}
+#hud.duel .use {
+  bottom: 12%;
+  padding-block: 0.44em;
+}
+#hud .spell,
+#hud .weapon {
+  bottom: 1.22em;
+}
+#hud .tip {
+  font-size: 0.85em;
+  letter-spacing: 0.06em;
+  max-width: 43%;
+  text-align: center;
+  white-space: normal;
+}
+#hud .use {
+  font-size: 0.94em;
+  bottom: 3.6%;
+}
+#hud .weapon {
+  min-width: 14em;
+}
+#hud.duel .use {
+  bottom: 12%;
+}
+#hud .spell button {
+  padding: 0.62em 0.69em;
+  min-width: 6.6em;
+}
+#hud .boss {
+  width: 32%;
+  gap: 0.39em;
+}
+#hud .boss b {
+  font-size: 0.9em;
+}
+#hud .boss > div {
+  margin-top: 0.13em;
+}
+#hud .hp,
+#hud .money,
+#hud .location {
+  filter: drop-shadow(0 0.11em #070c20aa);
+}
+#game .ledger .fullmap svg {
+  height: min(43vh, 21em);
+  max-height: 43vh;
+}
+#game .ledger {
+  width: min(57em, 94vw);
+  padding-block: 1.25em;
+  gap: 0.62em;
+}
+#game .ledger .currentgoal {
+  color: var(--gold);
+  margin: 0.47em auto;
+}
+#game .ledger p {
+  line-height: 1.48;
+  margin-bottom: 0.15em;
+  font-size: 0.88em;
+}
+#game .ledger p:empty {
+  display: none;
+}
+#game .ledger .traits li {
+  padding-block: 0.29em;
+}
+#game .ledger .inventory section {
+  gap: 0.46em;
+}
+.ledger .carried {
+  border-color: #ffc769;
+}
+.ledger .fullmap {
+  place-content: stretch;
+}
+@media (orientation: landscape) {
+  #game .ledger .inventory {
+    max-height: 65vh;
+    grid-template-columns: 42fr 58fr;
+    gap: 1.6em;
+    min-height: 0;
+  }
+  #game .ledger .inventory section {
+    max-height: 65vh;
+    min-width: 0;
+    overflow: auto;
+    scrollbar-width: thin;
+    padding: 0.16em 0.4em;
+  }
+  #game .ledger .inventory .item {
+    flex-shrink: 0;
+  }
+  #game .ledger h2 {
+    font-size: 1.51em;
+  }
+}
+.ledger .traits {
+  padding: 0;
+}
+.supply {
+  width: min(33em, 93vw);
+}
+.kits {
+  display: grid;
+  gap: 0.48em;
+  width: 100%;
+}
+.option.line {
+  padding: 0.71em 0.69em;
+  font-size: 0.99em;
+  width: 100%;
+}
+.kits .option {
+  justify-content: flex-start;
+  text-align: left;
+  gap: 1em;
+}
+.kits span {
+  display: grid;
+  gap: 0.16em;
+}
+.kits small {
+  font-size: 0.8em;
+  line-height: 1.38;
+}
+.kits .ico {
+  font-size: 2.13em;
+}
+.storybox {
+  display: flex;
+  gap: 1em;
+  align-items: center;
+  padding: 1em 1.25em;
+  background: #ffffff0b;
+  border-block: 1px solid #b79e704d;
+  line-height: 1.66;
+}
+.storybox .ico {
+  font-size: 2.47em;
+}
+.storybox small,
+.supply small {
+  font-size: 0.83em;
+  line-height: 1.64;
+  color: #c9d1e8;
+}
+.supply .red {
+  color: #ff99ac;
+}
+.supply .aqua {
+  color: #9af1ff;
+}
+.outcome {
+  width: min(37em, 93vw);
+}
+.panel .stats {
+  width: 100%;
+}
+.warps {
+  display: flex;
+  gap: 0.63em;
+  width: 100%;
+  font-size: 0.88em;
+}
+.warps .option {
+  color: #9ef5ff;
+  justify-content: center;
+  gap: 0.45em;
+}
+.warps .option.active,
+.warps .option:hover {
+  color: var(--gold);
+}
+.supply .balance {
+  display: inline-flex;
+  vertical-align: middle;
+  color: var(--gold);
+  font-weight: 400;
+}
+.supply .choice {
+  min-height: 2.76em;
+}
+#game.touch .guard {
+  display: flex;
+  bottom: 6.1em;
+  right: 1em;
+  padding: 0.84em;
+  gap: 0.39em;
+  border-radius: 3em;
+}
+#game.touch .potion button {
+  min-height: 2.7em;
+}
+#game .panel {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #bf986b #19213c;
+}
+.panel > * {
+  flex-shrink: 0;
+}
+@media (orientation: portrait) {
+  #hud .life {
+    font-size: 0.92em;
+    gap: 0.48em;
+  }
+  #hud .location {
+    font-size: 1.11em;
+    top: 10.7%;
+  }
+  #hud .hp i {
+    font-size: 0.8em;
+  }
+  .gauge {
+    width: 7.2em;
+  }
+  #hud .avatar {
+    width: 3.9em;
+    height: 3.9em;
+  }
+  #hud .weapon {
+    bottom: 3.3%;
+    min-width: 0;
+    left: 2.3vw;
+    padding: 0.4em;
+  }
+  #hud .weapon > .ico {
+    font-size: 1.22em;
+  }
+  #hud .weapon > div {
+    font-size: 0.85em;
+  }
+  #hud .spell {
+    right: 2.7vw;
+    bottom: 3%;
+  }
+  #hud .spell button {
+    padding: 0.47em;
+    min-width: 4.47em;
+    flex-direction: column;
+    gap: 0.19em;
+  }
+  #hud .spell b {
+    font-size: 0.91em;
+  }
+  #hud .tip {
+    max-width: 64%;
+    font-size: 0.86em;
+    bottom: 23%;
+  }
+  #hud .use,
+  #hud.duel .use {
+    bottom: 23%;
+    left: 55%;
+    font-size: 0.98em;
+  }
+  #hud .boss {
+    bottom: 15%;
+    left: 52%;
+    width: 64%;
+    gap: 0.23em;
+  }
+  #hud .boss b {
+    font-size: 1em;
+  }
+  #hud .notice {
+    font-size: 0.93em;
+    top: 17%;
+    left: 50%;
+    padding-inline: 1em;
+    max-width: 94vw;
+  }
+  #game.touch .guard {
+    bottom: 6.85em;
+    font-size: 0.94em;
+  }
+  .supply,
+  .ledger,
+  .outcome {
+    font-size: min(3.5vw, 2vh);
+  }
+  #game .ledger .fullmap svg {
+    height: 24vh;
+  }
+  .nail {
+    left: auto;
+    right: 1.32em;
+    top: 7.6em;
+  }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  .panel.supply,
+  .panel.ledger {
+    font-size: 2.38vh;
+  }
+  .panel .help {
+    font-size: 0.89em;
+  }
+  #hud .spell,
+  #hud .weapon {
+    bottom: 0.79em;
+  }
+}

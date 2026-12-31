@@ -1,0 +1,340 @@
+body[data-ui=neon]{
+  --edge:clamp(18px,2vw,44px);
+  --dial-top:max(2.7dvh,env(safe-area-inset-top));
+  --dial-size:clamp(190px,min(16.15vw,28.9dvh),313px);
+  --orb:clamp(40px,min(3.65vw,6.6dvh),62px);
+  --gap:clamp(7px,1.25dvh,14px);
+  --pitch:calc(var(--orb) + var(--gap));
+  --foot:max(2.8dvh,env(safe-area-inset-bottom));
+  --navy:#10162be3;--glass:#131a33a8;--paper:#11182cea;
+  --ink:#f5f6ff;--dim:#c1c8e4;--line:#d0d7ff38;--over:#a8bbff12;
+  --key:#d4dcff;--key-ink:#151d38;--accent:#a3ecff;--focus:#94efff;--hover:#adcbff25;
+  --cool:#61e3ff;--pink:#fa82cf;
+  --spectrum:linear-gradient(105deg,#22e3ff 8%,#76b5ff 42%,#f74cbe 96%);
+  --digits:"Segoe UI",Arial,sans-serif;
+  font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;
+}
+
+/* One outer ring surrounds both the editable setup and the running face. */
+body[data-ui=neon] main{left:auto;right:var(--edge);top:var(--dial-top);text-shadow:0 1px 5px #0911285c}
+body[data-ui=neon] .dial{
+  transform-origin:top right;
+  background:radial-gradient(ellipse at 30% 15%,#44517c33,transparent 70%),#0a0e22d5;
+  backdrop-filter:blur(6px);box-shadow:inset 0 0 32px #090e3299,0 8px 25px #04082030;
+}
+body[data-ui=neon] .dial::before,body[data-ui=neon] #music-toggle::before{
+  content:'';position:absolute;inset:0;border-radius:50%;padding:max(1.5px,1cqw);
+  background:var(--spectrum);pointer-events:none;
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude
+}
+body[data-ui=neon] .marks{display:none}
+body[data-ui=neon] .face{width:96%;height:96%;inset:2%}
+body[data-ui=neon] .face g>circle:first-child{stroke:#cfdbff;opacity:.13;stroke-width:6}
+body[data-ui=neon] #elapsed{
+  stroke:#f4fbff;stroke-width:6;filter:drop-shadow(1px 1px 1px #fa63c1) drop-shadow(-1px -1px 1px #49eaff)
+}
+body[data-ui=neon] #tip{fill:white;filter:drop-shadow(0 0 3px #8ddfff);r:4px}
+body[data-ui=neon] .setup :is(#tip,#elapsed){visibility:hidden}
+body[data-ui=neon] .setup .face g>circle:first-child{stroke-width:2;opacity:.2}
+body[data-ui=neon] #rounds{
+  top:19%;min-width:0;width:45%;color:#dce3ff;gap:0;font:600 7.1cqw/1 var(--digits);
+  font-variant-numeric:tabular-nums;letter-spacing:.035em
+}
+body[data-ui=neon] #rounds::before{content:attr(data-index)}
+body[data-ui=neon] #rounds i{display:none}
+body[data-ui=neon] #period-picker{top:32%;width:max-content}
+body[data-ui=neon] #period-picker summary{
+  font-size:clamp(12px,6.2cqw,20px);font-weight:500;
+  padding:.15em .42em;letter-spacing:.06em;gap:.12em;line-height:1.3
+}
+body[data-ui=neon] #period-picker summary svg{width:.73em;height:.73em;opacity:.8}
+body[data-ui=neon] .modes{
+  background:#10182bf7;box-shadow:0 6px 24px #04061466;border-color:#b4caff4d;
+  width:max(144px,69cqw);top:100%;border-radius:13px
+}
+body[data-ui=neon] .modes button{min-height:clamp(32px,15cqw,44px);font-size:clamp(13px,5.8cqw,17px)}
+body[data-ui=neon] #time{
+  top:50%;font:500 15.6cqw/1 var(--digits);letter-spacing:.015em;
+  font-variant-numeric:tabular-nums;color:#fff
+}
+body[data-ui=neon] .actions{top:69%;gap:0}
+body[data-ui=neon] .actions button{
+  width:max(15cqw,32px);height:max(15cqw,32px);color:#c9d0f3
+}
+body[data-ui=neon] .actions svg{width:max(8.6cqw,16px)}
+body[data-ui=neon] #start{box-shadow:none;background:transparent;color:#f2f4ff}
+body[data-ui=neon] #start:hover{background:var(--hover)}
+body[data-ui=neon] #start svg{width:max(9cqw,18px)}
+body[data-ui=neon] #reset svg{width:max(8cqw,15px)}
+
+/* Direct minute controls use native numeric inputs as well as arrow buttons. */
+#quick{position:absolute;inset:0;transition:opacity .2s,visibility .2s}
+#quick button{border-radius:40px;line-height:1}
+#quick button:disabled{opacity:.3;cursor:default}
+#quick button:enabled:hover{background:var(--hover);color:white}
+#quick svg{width:6.3cqw;height:6.3cqw;stroke-width:3}
+.cycle-select,.quick-fields,#break-caption{
+  position:absolute;translate:-50% -50%;display:flex;align-items:center;justify-content:center
+}
+.cycle-select{top:16.5%;left:50%;gap:.6cqw}
+.cycle-select button{width:13cqw;height:12cqw;color:#d1d9fa}
+.cycle-select #cycles{width:auto;padding:0 .25em;font-weight:600;font-size:clamp(13px,6.8cqw,21px);color:white;white-space:nowrap}
+#fewer svg{rotate:90deg}#more svg{rotate:-90deg}
+#break-caption{left:68%;top:29%;font-size:clamp(11px,5.5cqw,18px);white-space:nowrap;letter-spacing:.05em}
+.quick-fields{top:52%;left:50%;gap:5cqw}
+.stepper{
+  width:31cqw;height:34cqw;display:grid;grid-template-rows:27% 46% 27%;
+  justify-items:center;align-items:center;border:1px solid #c7d7ff55;
+  border-radius:44%;background:#6572a91f;transition:border-color .22s,background .22s
+}
+.stepper:hover,.stepper:focus-within{border-color:var(--cool);background:#51cfff14}
+.stepper:last-child:hover,.stepper:last-child:focus-within{border-color:var(--pink);background:#f785d414}
+.stepper button{width:72%;height:100%;color:#c5cfef}
+.stepper button:first-child svg{rotate:180deg}
+.stepper input{
+  margin:0;padding:0;border:0;width:100%;height:100%;appearance:textfield;
+  background:none;text-align:center;color:white;
+  font:500 12.6cqw/1 var(--digits);font-variant-numeric:tabular-nums
+}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{appearance:none;margin:0}
+.stepper input:focus-visible{outline-offset:-1px}
+body[data-ui=neon] .setup #period-picker{left:32%;top:29%}
+body[data-ui=neon] .setup #period-picker summary{font-size:clamp(11px,5.5cqw,18px)}
+body[data-ui=neon] .setup .modes{margin-left:18cqw}
+body[data-ui=neon] .setup :is(#rounds,#reset,#skip){display:none}
+body[data-ui=neon]:not([data-idle]) .setup #time{visibility:hidden;opacity:0}
+body[data-ui=neon] .setup .actions{top:80%}
+body[data-ui=neon] .setup #start{
+  width:18cqw;height:18cqw;color:#14192e;background:linear-gradient(145deg,#e6edff,#b0bce6);
+  box-shadow:0 3px 12px #091029ab
+}
+body[data-ui=neon] .setup #start svg{width:10.3cqw}
+body[data-ui=neon] .dial:has(#period-picker[open]) #quick,
+body[data-ui=neon][data-idle] #quick{visibility:hidden;opacity:0;pointer-events:none}
+body[data-ui=neon][data-idle] .dial{transform:scale(.66)}
+body[data-ui=neon][data-idle] #time{top:50%;scale:1.04}
+
+/* A quiet clock in one corner, a narrow strip of tools on the far edge. */
+body[data-ui=neon] :is(header,nav){
+  display:block;position:static;translate:none;padding:0;margin:0;border:none;
+  background:none;backdrop-filter:none;box-shadow:none;width:auto;height:auto
+}
+body[data-ui=neon] .brand{
+  position:absolute;left:var(--edge);top:calc(var(--dial-top) + 7px);
+  font-size:0;gap:0;filter:drop-shadow(0 1px 5px #0a113c59)
+}
+body[data-ui=neon] .brand svg{width:36px;height:36px}
+body[data-ui=neon] .tools{display:contents}
+body[data-ui=neon] #weather{
+  position:absolute;top:var(--dial-top);left:calc(var(--edge) + 45px);padding:0 6px;
+  height:auto;width:max-content;display:grid;grid-template-columns:auto 1fr;gap:2px 8px;
+  border-radius:9px;text-shadow:0 1px 5px #0c1139a6;letter-spacing:.045em
+}
+body[data-ui=neon] #calendar{
+  grid-column:span 2;text-align:left;line-height:1.3;font-weight:500;
+  font-size:clamp(12px,.95vw,15px);white-space:pre;color:#ecf1ff
+}
+body[data-ui=neon] #clock{
+  grid-area:2/1;padding:0;border:0;
+  font:500 clamp(25px,2.15vw,38px)/1.05 var(--digits);letter-spacing:.035em;font-variant-numeric:tabular-nums
+}
+body[data-ui=neon] #forecast{display:flex;justify-self:start}
+body[data-ui=neon] #forecast svg{
+  width:clamp(18px,1.6vw,25px);height:auto;
+  color:#f0f4ff;filter:drop-shadow(0 1px 3px #14193f77)
+}
+body[data-ui=neon] :is(.tools button:not(:where(#weather)),nav>button:not(:where(#daily,#task))){
+  position:absolute;right:var(--edge);width:var(--orb);height:var(--orb);border-radius:50%;
+  background:#0b112ca8;backdrop-filter:blur(7px);padding:0;gap:0;
+  color:#e1e7ff;font-size:0;box-shadow:inset 0 0 0 1px #d7dcff4f,0 2px 9px #0b0e2e24
+}
+body[data-ui=neon] :is(.tools button:not(:where(#weather)),nav>button:not(:where(#daily,#task))):is(:hover,:focus-visible){
+  background:#132345d9;box-shadow:inset 0 0 0 1px #91e4f5,1px 1px 0 var(--pink);
+  color:white
+}
+body[data-ui=neon] :is(nav>button:not(:where(#daily,#task)),.tools button:not(:where(#weather))) svg{
+  width:50%;height:50%;stroke-width:1.8
+}
+body[data-ui=neon] #film-toggle svg{width:40%;stroke-width:2.2}
+body[data-ui=neon] nav>button[data-view=tasks]{top:calc(var(--dial-top) + var(--dial-size) + var(--gap) * 1.6)}
+body[data-ui=neon] nav>button[data-view=settings]{top:calc(var(--dial-top) + var(--dial-size) + var(--gap) * 1.6 + var(--pitch))}
+body[data-ui=neon] #film-toggle{bottom:calc(var(--foot) + 2 * var(--pitch))}
+body[data-ui=neon] #zen{bottom:calc(var(--foot) + var(--pitch))}
+body[data-ui=neon] #full{bottom:var(--foot)}
+body[data-ui=neon] :is(#daily,#task){
+  position:absolute;left:var(--edge);bottom:var(--foot);width:max-content;max-width:25vw;
+  gap:9px;margin:0;padding:0 6px;height:38px;color:#f0f3ff;
+  font-size:clamp(13px,1.05vw,17px);border-radius:14px;text-shadow:0 1px 5px #030623bf;
+  background:none;backdrop-filter:none;white-space:nowrap
+}
+body[data-ui=neon] #daily::after{display:none}
+body[data-ui=neon] #daily svg{width:22px;height:22px}
+body[data-ui=neon] #task{bottom:calc(var(--foot) + 36px);font-size:clamp(13px,.97vw,15px)}
+body[data-ui=neon] :is(#task,#daily):hover{background:var(--glass);color:#fff}
+body[data-ui=neon] #task svg{width:21px;height:21px}
+
+/* A single seek line groups the music buttons without a solid panel. */
+body[data-ui=neon] #player{
+  left:50%;translate:-50% 0;bottom:var(--foot);width:clamp(396px,37vw,570px);height:55px;
+  text-shadow:0 1px 5px #0c1039bf;gap:12px;padding:0 0 12px;border:0;
+  background:none;box-shadow:none;backdrop-filter:none;border-radius:0
+}
+body[data-ui=neon] .vinyl{
+  display:block;width:40px;box-shadow:0 0 0 1px #c3dafeaa,0 0 0 4px #131c32a8
+}
+body[data-ui=neon] .vinyl::before{background:var(--spectrum)}
+body[data-ui=neon] .track{padding-top:0}
+body[data-ui=neon] #track-title{max-width:100%;text-align:left;font-size:clamp(14px,1.15vw,18px);letter-spacing:.02em}
+body[data-ui=neon] .track::after{
+  display:block;content:attr(data-credit);font:500 clamp(11px,.85vw,14px)/1.2 var(--digits);
+  color:#e4e5f5;letter-spacing:.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+body[data-ui=neon] #seek{
+  position:absolute;bottom:-6px;left:52px;width:calc(100% - 52px);
+  background:linear-gradient(90deg,var(--cool),var(--pink) var(--played),#dcddff61 var(--played)) center / 100% 3px no-repeat
+}
+body[data-ui=neon] .transport button{color:#edf2ff;filter:drop-shadow(0 1px 4px #111534aa)}
+body[data-ui=neon] .transport button:hover{color:var(--accent);background:var(--hover)}
+#playlist svg{width:22px;height:22px;fill:none;stroke-width:1.85}
+body[data-ui=neon] #music-toggle{position:relative;background:#0f162cbb;border:none}
+body[data-ui=neon] #music-toggle::before{padding:1.5px}
+body[data-ui=neon] #music-toggle:hover{background:#394062}
+body[data-ui=neon] dialog{border-radius:17px;border-color:#a4b8f24a;backdrop-filter:blur(14px)}
+body[data-ui=neon] dialog>div:first-child{
+  border-bottom:1px solid #dae8ff52;padding-bottom:9px
+}
+body[data-ui=neon] dialog h2{font-size:19px;font-weight:500}
+body[data-ui=neon] #panel .primary{background:linear-gradient(115deg,#a7edf9,#dfd7ff);color:#0c142e}
+body[data-ui=neon] #panel button:not(.primary){border-radius:10px}
+
+@media(orientation:landscape) and (max-width:960px){
+  body[data-ui=neon]{--edge:2.5vw;--dial-size:clamp(185px,23vw,214px);--orb:38px}
+  body[data-ui=neon] #player{width:342px;gap:9px}
+  body[data-ui=neon] #seek{left:49px;width:calc(100% - 49px)}
+  body[data-ui=neon] #track-title{font-size:13px}
+  body[data-ui=neon] :is(#task,#daily){max-width:23vw;gap:6px;font-size:12px}
+}
+@media(orientation:landscape) and (max-height:575px){
+  body[data-ui=neon]{
+    --edge:max(2.6vw,env(safe-area-inset-right));--dial-top:10px;
+    --foot:max(10px,env(safe-area-inset-bottom));--orb:34px;--gap:6px;
+    --dial-size:clamp(169px,min(19vw,47dvh),210px)
+  }
+  body[data-ui=neon] :is(#film-toggle,#zen,#full){bottom:var(--foot)}
+  body[data-ui=neon] #film-toggle{right:calc(var(--edge) + var(--pitch) * 2)}
+  body[data-ui=neon] #zen{right:calc(var(--edge) + var(--pitch))}
+  body[data-ui=neon] nav>button[data-view=settings]{
+    top:calc(var(--dial-top) + var(--dial-size) + var(--gap) * 1.6 + var(--pitch))
+  }
+  body[data-ui=neon] #weather{left:calc(var(--edge) + 34px);gap:2px 5px}
+  body[data-ui=neon] .brand svg{width:27px;height:27px}
+  body[data-ui=neon] #calendar{font-size:11px}
+  body[data-ui=neon] #clock{font-size:21px}
+  body[data-ui=neon] #player{height:46px;gap:8px;width:min(340px,45vw)}
+  body[data-ui=neon] .vinyl{width:30px}
+  body[data-ui=neon] #seek{left:38px;width:calc(100% - 38px)}
+  body[data-ui=neon] .track::after{font-size:10px;display:block}
+  body[data-ui=neon] #track-title{font-size:12px}
+}
+@media(orientation:landscape) and (max-width:720px){
+  body[data-ui=neon] :is(#task,#daily){max-width:21vw}
+  body[data-ui=neon] #daily{font-size:0;gap:0;width:var(--orb);height:var(--orb);background:var(--glass);border-radius:50%}
+  body[data-ui=neon] #player{width:min(305px,50vw);left:45%}
+  body[data-ui=neon] .vinyl{display:none}
+  body[data-ui=neon] #seek{left:0;width:100%}
+}
+@media(orientation:landscape) and (max-width:550px){
+  body[data-ui=neon] #player{left:40%;width:52vw}
+  body[data-ui=neon] .track::after{display:none}
+  body[data-ui=neon] #daily{left:var(--edge);bottom:var(--foot)}
+  body[data-ui=neon] .transport button,body[data-ui=neon] #music-toggle{width:28px;height:28px}
+  body[data-ui=neon] #mixer{margin-left:4px}
+  body[data-ui=neon] #mixer::before{display:none}
+}
+@media(orientation:portrait){
+  body[data-ui=neon]{
+    --edge:5vw;--dial-size:clamp(200px,min(32dvh,64vw),337px);
+    --foot:max(1.8dvh,env(safe-area-inset-bottom));--orb:clamp(32px,9.2vw,44px);--gap:7px;
+    --dial-top:max(15px,env(safe-area-inset-top));--bar:calc(var(--foot) + 65px);
+    --dock-space:calc(var(--bar) + var(--orb) + max(18px,3.6dvh));
+  }
+  body[data-ui=neon] main{
+    left:50%;right:auto;top:calc(100dvh - var(--dial-size) - var(--dock-space));translate:-50% 0
+  }
+  body[data-ui=neon] .dial{transform-origin:top center}
+  body[data-ui=neon][data-idle] main{top:calc(73dvh - .32 * var(--dial-size))}
+  body[data-ui=neon] .brand svg{width:28px;height:28px}
+  body[data-ui=neon] #weather{left:calc(var(--edge) + 32px);gap:2px 6px}
+  body[data-ui=neon] #calendar{font-size:11px}
+  body[data-ui=neon] #clock{font-size:22px}
+  body[data-ui=neon] #player{
+    width:min(89vw,418px);height:51px;gap:10px;bottom:var(--foot)
+  }
+  body[data-ui=neon] #seek{left:50px;width:calc(100% - 50px)}
+  body[data-ui=neon] .track::after{display:block;font-size:11px}
+  body[data-ui=neon] #track-title{font-size:13px}
+  body[data-ui=neon] :is(#film-toggle,#zen,#full){top:var(--dial-top);bottom:auto}
+  body[data-ui=neon] #film-toggle{right:calc(var(--edge) + 2 * var(--pitch))}
+  body[data-ui=neon] #zen{right:calc(var(--edge) + var(--pitch))}
+  body[data-ui=neon] nav>button[data-view=tasks],
+  body[data-ui=neon] nav>button[data-view=settings]{top:auto;bottom:var(--bar)}
+  body[data-ui=neon] nav>button[data-view=tasks]{right:calc(var(--edge) + var(--pitch))}
+  body[data-ui=neon] #daily{
+    bottom:var(--bar);min-width:0;max-width:57vw;font-size:13px;gap:6px;
+    padding:0;overflow:hidden;height:var(--orb)
+  }
+  body[data-ui=neon] #daily span{overflow:hidden;text-overflow:ellipsis}
+  body[data-ui=neon] #daily svg{width:19px}
+  body[data-ui=neon] #task{
+    top:calc(var(--dial-top) + 44px);height:28px;font-size:12px;
+    max-width:min(69vw,380px);background:#0d163284;border-radius:16px;padding-inline:9px
+  }
+}
+@media(orientation:portrait) and (max-height:690px){
+  body[data-ui=neon]{--bar:calc(var(--foot) + 54px);--dock-space:calc(var(--bar) + var(--orb) + 10px)}
+  body[data-ui=neon] #player{height:44px}
+}
+@media(orientation:portrait) and (max-width:380px){
+  body[data-ui=neon] #player{gap:7px;width:90vw}
+  body[data-ui=neon] .vinyl{width:30px}
+  body[data-ui=neon] #seek{left:37px;width:calc(100% - 37px)}
+  body[data-ui=neon] .transport button,body[data-ui=neon] #music-toggle{width:30px;height:30px}
+  body[data-ui=neon] #track-title{font-size:12px}
+  body[data-ui=neon] .track::after{font-size:10px}
+}
+@media(max-height:430px){
+  body[data-ui=neon] #period-picker summary{font-size:12px}
+  body[data-ui=neon] .modes button{min-height:29px}
+  body[data-ui=neon] .modes{width:132px;margin-top:0;padding:3px}
+}
+/* The tighter horizontal crop places the reader on the right edge. */
+@media(orientation:landscape) and (max-width:900px),
+      (orientation:landscape) and (max-aspect-ratio:5/4) and (max-height:850px),
+      (max-height:435px) and (max-width:435px){
+  body[data-ui=neon]{
+    --edge:max(3vw,env(safe-area-inset-left));--dial-top:10px;
+    --dial-size:clamp(165px,min(48dvh,26vw),212px);
+    --foot:max(10px,env(safe-area-inset-bottom));--orb:clamp(32px,5vw,40px);--gap:7px
+  }
+  body[data-ui=neon] main{left:var(--edge);right:auto;top:clamp(55px,14dvh,82px);translate:none}
+  body[data-ui=neon] .dial{transform-origin:left top}
+  body[data-ui=neon][data-idle] main{top:var(--dial-top)}
+  body[data-ui=neon] nav>button[data-view=tasks]{top:var(--dial-top);bottom:auto;right:var(--edge)}
+  body[data-ui=neon] nav>button[data-view=settings]{top:calc(var(--dial-top) + var(--pitch));bottom:auto;right:var(--edge)}
+  body[data-ui=neon] #film-toggle{right:var(--edge);top:auto;bottom:calc(var(--foot) + 2 * var(--pitch))}
+  body[data-ui=neon] #zen{right:var(--edge);top:auto;bottom:calc(var(--foot) + var(--pitch))}
+  body[data-ui=neon] #full{right:var(--edge);top:auto;bottom:var(--foot)}
+  body[data-ui=neon] #player{left:50%;width:min(336px,62vw)}
+  body[data-ui=neon] #task{top:auto;bottom:calc(var(--foot) + 54px);height:28px}
+}
+@media(max-height:435px) and (max-width:435px){
+  body[data-ui=neon] #daily{
+    bottom:var(--foot);width:var(--orb);height:var(--orb);font-size:0;gap:0;
+    justify-content:center;left:var(--edge);background:var(--glass);border-radius:50%
+  }
+  body[data-ui=neon] #task{max-width:36vw}
+  body[data-ui=neon] .vinyl,body[data-ui=neon] .track::after{display:none}
+  body[data-ui=neon] #seek{left:0;width:100%}
+  body[data-ui=neon] .transport button,body[data-ui=neon] #music-toggle{width:27px;height:27px}
+}

@@ -1,0 +1,1110 @@
+@font-face {
+  font-family: Anton;
+  src: url('/fonts/anton/anton-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* 浅色封面上用深紫色导航，滚出封面后铺底。 */
+.site-header {
+  --pen: #9c85da;
+  background: #faf9fff2;
+  color: #51476a;
+  box-shadow: 0 4px 22px #3528680d;
+  transition: color .3s, background .3s, box-shadow .3s;
+}
+.site-header[data-cover="true"] {
+  --pen: #9172bf;
+  color: #3c3559;
+  background: linear-gradient(#fcf9ffbf, #fcf9ff70 60%, transparent);
+  box-shadow: none;
+}
+.site-header nav {
+  width: min(91%, 1700px);
+  height: clamp(74px, 6.4vw, 100px);
+  margin: auto;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto 1fr;
+}
+.site-brand, .site-followers, #waterfall-nav {
+  display: flex;
+  align-items: center;
+}
+.site-brand {
+  justify-self: start;
+  gap: .5rem;
+  font: 1.45rem/.98 Anton, Impact, sans-serif;
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  transform: skewX(-6deg);
+}
+.site-brand svg { width: 2.8rem; }
+.site-brand small {
+  display: block;
+  margin-top: .38rem;
+  font: 700 .61rem/1 system-ui, sans-serif;
+  letter-spacing: .16em;
+  white-space: nowrap;
+}
+.site-followers {
+  gap: .65rem;
+  justify-self: end;
+  font-size: .94rem;
+  font-weight: 750;
+  letter-spacing: .04em;
+}
+.site-followers svg { color: var(--pen); font-size: 1.15rem; }
+#waterfall-nav { gap: clamp(1.25rem, 3vw, 3.75rem); }
+#waterfall-nav a {
+  position: relative;
+  padding: .65rem .2rem;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  font-weight: 700;
+  font-size: .94rem;
+  letter-spacing: .09em;
+  white-space: nowrap;
+  transition: translate .2s;
+}
+#waterfall-nav svg {
+  position: absolute;
+  inset: 4% -1.25em;
+  width: calc(100% + 2.5em);
+  height: 92%;
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: stroke-dashoffset .42s ease;
+  pointer-events: none;
+}
+#waterfall-nav a[aria-current] svg { stroke-dashoffset: 0; opacity: 1; }
+#waterfall-nav a:hover { translate: 0 -2px; }
+.site-header .waterfall-menu { display: none; }
+@media (900px < width < 1000px) {
+  #waterfall-nav { gap: clamp(1rem, 14vw - 6.875rem, 3vw); }
+}
+@media (max-width: 900px) {
+  .site-header nav { display: flex; gap: .65rem; height: 66px; }
+  .site-brand { gap: .35rem; font-size: 1.18rem; }
+  .site-brand small { font-size: .53rem; letter-spacing: .12em; }
+  .site-brand svg { width: 2.1rem; }
+  .site-followers { margin-left: auto; gap: .38rem; font-size: .8rem; }
+  .site-followers svg { font-size: .88rem; }
+  .site-header .waterfall-menu {
+    display: grid;
+    place-items: center;
+    order: 1;
+    width: 40px;
+    height: 44px;
+    margin-right: -.5rem;
+    font-size: 1.55rem;
+  }
+  #waterfall-nav { display: none; }
+  #waterfall-nav.is-open {
+    --pen: #fbc635;
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: 100%;
+    right: 4vw;
+    max-height: calc(100dvh - 100% - max(8px, env(safe-area-inset-bottom)));
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    padding: .45rem 2.25rem;
+    gap: .2rem;
+    background: white;
+    border-radius: 14px;
+    color: #374267;
+    box-shadow: 0 12px 30px #20295540;
+    text-shadow: none;
+  }
+}
+
+@media (max-width: 900px) and (max-height: 365px) {
+  #waterfall-nav.is-open { gap: 0; padding-block: .25rem; }
+  #waterfall-nav a { padding-block: .5rem; }
+}
+
+/* 暖光留在背景人像后方，方格铺在照片和文字的下层。 */
+.poster-hero {
+  --mx: 0;
+  --my: 0;
+  --ink: #222842;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 80px 0 50px;
+  color: white;
+  background: linear-gradient(180deg, #adaed0, #767da6 28%, #686e98 52%, #9295b7 76%, #dedfed);
+}
+.poster-sky, .poster-hero::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.poster-sky {
+  background:
+    radial-gradient(ellipse 26% 42% at 31% 20%, #ffe6e9f2, transparent),
+    radial-gradient(ellipse 46% 63% at 3% 36%, #585e89a6, transparent),
+    radial-gradient(ellipse 58% 83% at 85% 24%, #dcd1f58a, transparent);
+}
+/* 每格留出一圈间隙，背景人像的眼睛附近减淡格线。 */
+.poster-hero::after {
+  content: '';
+  background: url('./assets/cover-grid.svg') center / clamp(32px, 8vmin, 88px) repeat;
+  opacity: .14;
+  mask-image: linear-gradient(#0006, black 17% 72%, #0005),
+    radial-gradient(ellipse 22% 26% at 29% 19%, #0004, black);
+  mask-composite: intersect;
+}
+.poster-layout {
+  position: relative;
+  width: min(100%, max(960px, 200svh - 260px), 1880px);
+  aspect-ratio: 2;
+  container-type: inline-size;
+}
+.poster-sparks { position: absolute; inset: 0; pointer-events: none; }
+.poster-sparks i, .poster-glint {
+  display: block;
+  position: absolute;
+  width: 2.2cqw;
+  aspect-ratio: 1;
+  background: currentColor;
+  clip-path: polygon(50% 0, 60% 36%, 71% 45%, 100% 50%, 71% 55%, 60% 64%, 50% 100%, 40% 64%, 29% 55%, 0 50%, 29% 45%, 40% 36%);
+}
+.poster-sparks i:nth-child(1) { left: 4%; top: 15%; width: 3.5cqw; }
+.poster-sparks i:nth-child(2) { left: 7%; top: 22%; width: 1.4cqw; }
+.poster-sparks i:nth-child(3) { left: 42%; top: 48%; }
+.poster-sparks i:nth-child(4) { left: 46%; top: 79%; width: 3.6cqw; }
+.poster-sparks i:nth-child(5) { right: 8%; top: 85%; width: 3cqw; }
+.poster-sparks i:nth-child(6) { right: 6%; top: 83%; width: 1.35cqw; }
+
+/* 标题 */
+.poster-intro {
+  position: absolute;
+  z-index: 1;
+  width: 25%;
+  top: 50%;
+  left: 3%;
+  translate: 0 -50%;
+  container-type: inline-size;
+}
+.poster-heading { position: relative; }
+.poster-sign {
+  position: relative;
+  display: block;
+  width: fit-content;
+  margin: 0 1.2% 4.8%;
+  font-size: 15cqw;
+  letter-spacing: .025em;
+  font-weight: 1000;
+  line-height: 1;
+  transform: skewX(-12deg) rotate(-3deg);
+  -webkit-text-stroke: .35cqw white;
+  text-shadow: 0 1cqw 1.65cqw #24305f9c;
+}
+.poster-sign svg {
+  position: absolute;
+  bottom: -2.45cqw;
+  left: 0;
+  width: 105%;
+  stroke: #ffda50;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+.poster-name {
+  display: grid;
+  font: 54cqw/.98 Anton, Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  filter: drop-shadow(0 1.4cqw 1.5cqw #24305e35);
+}
+.poster-name > span {
+  display: block;
+  transform-origin: left;
+  color: transparent;
+  background-clip: text;
+  -webkit-text-stroke: max(1px, .65cqw) white;
+}
+.poster-name > span:first-child {
+  background-image:
+    radial-gradient(ellipse 43% 100% at 93% 90%, #f5f6ffcf, transparent 86%),
+    linear-gradient(162deg, #a6bef65e, #a5baee3d 54%, #e1e7ff63);
+  font-size: 45.2cqw;
+  letter-spacing: -.02em;
+}
+.poster-name > span:last-child {
+  background-image: linear-gradient(76deg, white 12%, #fffffff5 29%, #ffffffac 37%, #fffffff7 46%, white 69%);
+  -webkit-text-stroke-width: max(1px, .45cqw);
+}
+.poster-wave {
+  position: absolute;
+  width: 20%;
+  bottom: -4%;
+  right: -12%;
+  filter: drop-shadow(0 2px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(0 6px 5px #1924504d);
+  rotate: 10deg;
+  pointer-events: none;
+}
+.poster-bio {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  align-items: center;
+  margin-top: 4cqw;
+  font-size: max(14px, 4.6cqw);
+  letter-spacing: .075em;
+  font-weight: 700;
+  text-shadow: 0 2px 6px #29345ba8;
+  white-space: nowrap;
+}
+.poster-bio::before, .poster-bio::after {
+  content: '';
+  height: 1px;
+  background: #fffd;
+  flex: 1;
+}
+.poster-socials {
+  display: flex;
+  gap: max(12px, 3.4cqw);
+  align-items: center;
+  justify-content: center;
+  margin-top: 6cqw;
+}
+.poster-socials a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: max(42px, 10.8cqw);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  white-space: nowrap;
+  border-radius: 50%;
+  background: #fff;
+  color: #3e4a72;
+  font-size: max(19px, 4.7cqw);
+  box-shadow: 0 5px 14px #36406925;
+  transition: color .2s, background .2s, transform .27s;
+}
+.poster-socials a[data-platform="bilibili"] { background: #FB7299; color: white; font-size: 1.25rem; }
+.poster-socials a[data-platform="douyin"] { background: #2b2b2b; color: white; font-size: 1.25rem; }
+.poster-socials a:hover { background: #ffda50; color: #3e4a72; transform: translateY(-4px); }
+.poster-scroll {
+  position: absolute;
+  color: #413961;
+  bottom: clamp(8px, 2.65svh, 30px);
+  display: grid;
+  place-items: center;
+  gap: .3rem;
+  padding: 4px 14px;
+  font: 700 .69rem/1 system-ui, sans-serif;
+  letter-spacing: .26em;
+  text-shadow: 0 1px 5px #ffffffa6;
+}
+.poster-scroll svg { width: 1.55rem; height: 1.55rem; }
+
+/* 拍立得组合使用独立坐标系，缩放时装饰仍然压在纸边。 */
+.poster-stack {
+  --frame-top: 18%;
+  --frame-width: 64.5%;
+  --portrait-width: 130%;
+  --backprint-offset: -52cqw, .5cqw;
+  --art-width: 79cqw;
+  position: absolute;
+  width: 51%;
+  top: 50%;
+  right: 21%;
+  aspect-ratio: 1.12;
+  translate: 0 -50%;
+  container-type: inline-size;
+  color: var(--ink);
+}
+.poster-stack > * {
+  position: absolute;
+  translate: calc(var(--mx) * var(--depth, 0px)) calc(var(--my) * var(--depth, 0px));
+  transition: translate .65s ease-out;
+}
+.poster-frame, .poster-backprint {
+  top: var(--frame-top);
+  left: calc((100% - var(--frame-width)) / 2);
+  width: var(--frame-width);
+  aspect-ratio: .956;
+}
+.poster-frame {
+  --depth: 7px;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: 11.5% 78% 10.5%;
+  transform: skewX(-2.6deg);
+  box-shadow: 0 .4cqw .08cqw #b6b9d1, -.65cqw 1.8cqw 2.4cqw #17215350;
+}
+.poster-account, .poster-tools { display: flex; align-items: center; padding-inline: 1.6cqw; }
+.poster-account { background: #f0f0fa; font-size: 2.85cqw; justify-content: space-between; color: #565971; }
+.poster-account img {
+  border-radius: 50%;
+  width: 5.5cqw;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: white;
+  border: 1px solid #9297b6;
+}
+.poster-account svg { stroke-width: 3; }
+.poster-window {
+  position: relative;
+  user-select: none;
+  margin-inline: 1cqw;
+  overflow: hidden;
+  color: white;
+  background: #786ea855;
+  box-shadow: 1.05cqw 0 #f0f0fa, -1.05cqw 0 #f0f0fa;
+}
+.poster-window::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#fff9 1px, transparent 1.3px) 0 0/6px 6px;
+  mask-image: linear-gradient(135deg, black, transparent 32%, transparent 71%, #000a);
+}
+.poster-echo {
+  position: absolute;
+  right: 1.8%;
+  top: 3.8%;
+  text-align: right;
+  font: 9.7cqw/1 Anton, Impact, sans-serif;
+  letter-spacing: -.012em;
+  opacity: .87;
+}
+.poster-echo + .poster-echo {
+  inset: auto auto 3% 2%;
+  color: transparent;
+  -webkit-text-stroke: .2cqw white;
+  font-size: 10.6cqw;
+  text-align: left;
+}
+.poster-glint { width: 3.2cqw; left: 12%; top: 14%; }
+.poster-glint + .poster-glint { width: 2.45cqw; left: 71%; top: 84%; }
+.poster-portrait {
+  position: absolute;
+  width: var(--art-width);
+  height: auto;
+  max-width: none;
+  left: 50%;
+  top: -6cqw;
+  translate: -50% 0;
+  transform-origin: center top;
+  pointer-events: none;
+  mask-image: linear-gradient(black min(68cqw, 82%), transparent min(106cqw, 100%));
+}
+/* 同一张透明图，后层保持原朝向，朝左上方扩展。 */
+.poster-backprint { --depth: -10px; pointer-events: none; }
+.poster-backprint img {
+  opacity: .28;
+  filter: saturate(.72) contrast(.84) brightness(1.06) blur(.75px);
+  transform: translate(-39cqw, -28cqw) scale(1.99);
+  mask-image: linear-gradient(#0009, black 30%, transparent 90%);
+}
+.poster-frame > .poster-portrait { left: 44%; transform: skewX(2.6deg); }
+/* 原片两侧带透明留白。前景以相纸为基准放大，双手留在底栏上方。 */
+.poster-stack[data-art="cover"] :is(.poster-backprint, .poster-frame) { --depth: 0px; }
+.poster-stack[data-art="cover"] .poster-portrait {
+  --overhang: 9cqw;
+  height: calc(92% + var(--overhang));
+  width: auto;
+  top: calc(-1 * var(--overhang));
+  translate: -48.1% 0;
+  transform-origin: 48.1% top;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-image: var(--outline, none);
+}
+.poster-stack[data-art="cover"] .poster-frame > .poster-portrait {
+  width: var(--portrait-width);
+  left: 45%;
+  object-fit: cover;
+  object-position: center top;
+}
+.poster-stack[data-art="cover"] .poster-backprint img {
+  /* 以 26 号原图双眼中点为缩放中心，让视线固定在左侧小卡上方。 */
+  width: var(--portrait-width);
+  height: auto;
+  translate: -50% -30%;
+  transform-origin: 50% 30%;
+  transform: translate(var(--backprint-offset)) scale(1.8);
+  mask-image: var(--outline, linear-gradient(black, black)), linear-gradient(transparent 10%, black 30%, transparent 85%),
+    linear-gradient(90deg, transparent, black 12%, black 86%, transparent);
+  mask-composite: intersect;
+}
+.poster-tools { position: relative; gap: .65cqw; background: #f0f0fa; }
+.poster-tools button {
+  display: grid;
+  place-items: center;
+  width: 5cqw;
+  height: 100%;
+  font-size: 3.75cqw;
+  transition: scale .2s;
+}
+.poster-tools > button:first-child { position: relative; color: #ff465a; }
+.poster-tools > button:hover { scale: 1.13; }
+.poster-kisses { position: absolute; inset: 0; pointer-events: none; }
+.poster-kisses svg { position: absolute; opacity: 0; top: 20%; left: 15%; }
+.poster-kisses svg:nth-child(1) { --rise: -4cqw; }
+.poster-kisses svg:nth-child(2) { --rise: 2cqw; }
+.poster-kisses svg:nth-child(3) { --rise: 7cqw; }
+.poster-notice:not(:empty) {
+  position: absolute;
+  bottom: 118%;
+  left: 1%;
+  background: #30395b;
+  padding: .65em 1em;
+  color: #fff;
+  font-size: max(12px, 2cqw);
+  border-radius: 1em 1em 1em 0;
+}
+.poster-peek {
+  --depth: 0px;
+  width: 14%;
+  bottom: calc(100% - var(--frame-top) - .35cqw);
+  left: 20%;
+  transform-origin: 35% bottom;
+  rotate: -8deg;
+  pointer-events: none;
+}
+.poster-peek img {
+  display: block;
+  width: 100%;
+  transform-origin: 35% bottom;
+  filter: drop-shadow(0 1px 0 white) drop-shadow(1px -1px 0 white) drop-shadow(0 .5cqw .5cqw #29244133);
+}
+.poster-pop {
+  /* 跟主图一起定位，避开耳尖和眉眼。 */
+  --depth: 0px;
+  z-index: 4;
+  width: 9.5%;
+  top: calc(var(--frame-top) + 5.4cqw);
+  left: 41.2%;
+  rotate: 14deg;
+  color: #f42c36;
+  filter: drop-shadow(0 3px 0 #ae345d33);
+  pointer-events: none;
+}
+/* 参考图左卡四角约为 (6,250)、(128,276)、(205,483)、(57,505)。
+   透视原点放在卡面中心。右卡只镜像角度和控件顺序，保留正向图片和文字。 */
+.poster-print {
+  --turn: 30deg;
+  --roll: -17deg;
+  --depth: 20px;
+  z-index: 3;
+  width: 20.5%;
+  aspect-ratio: .606;
+  pointer-events: none;
+}
+.poster-print--art { top: 14%; left: 4%; }
+.poster-print--room { top: 65%; right: 6.5%; z-index: 5; --turn: -30deg; --roll: 17deg; }
+.poster-paper {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding-inline: 3.8%;
+  border-radius: .92cqw;
+  color: #3d4261;
+  background: linear-gradient(160deg, white, #eeeef9 68%, white);
+  box-shadow: -.25cqw .5cqw .1cqw #b9bcd1, -.5cqw .9cqw .16cqw #9a9db4, 0 1.9cqw 3.2cqw #27315c73;
+  transform-style: preserve-3d;
+  transform: perspective(54cqw) rotateX(calc(37deg - var(--my) * 8deg))
+    rotateY(calc(var(--turn) + var(--mx) * 9deg)) rotateZ(var(--roll));
+  transition: transform .46s cubic-bezier(.17,.86,.36,1.1);
+  pointer-events: auto;
+}
+.poster-print--room .poster-paper { box-shadow: .25cqw .5cqw .1cqw #b9bcd1, .5cqw .9cqw .16cqw #9a9db4, 0 1.9cqw 3.2cqw #27315c73; }
+.poster-print:hover { z-index: 6; }
+.poster-print:hover .poster-paper {
+  transform: perspective(54cqw) rotateX(8deg) rotateY(0deg) rotateZ(calc(var(--roll) * .35)) scale(1.13);
+}
+.poster-print-head, .poster-reactions {
+  display: flex;
+  align-items: center;
+  gap: .72cqw;
+}
+.poster-print-head {
+  justify-content: space-between;
+  height: 10.5%;
+  font-size: 1.95cqw;
+  color: #494f67;
+}
+.poster-print-head img {
+  width: 3.25cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: contain;
+  background: white;
+  box-shadow: 0 0 0 .12cqw #aab0cf;
+  transform: translateZ(.4cqw);
+}
+.poster-photo {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  height: 56%;
+  border: .24cqw solid white;
+  border-radius: .6cqw;
+  transform: translateZ(.45cqw);
+  box-shadow: 0 .65cqw .15cqw #a1a3b9, 0 1.1cqw 1.4cqw #15194255;
+  background: #e9e8fa;
+}
+.poster-photo img { width: 100%; height: 100%; object-fit: cover; }
+/* 左卡保留托腮的手，右卡保留女仆头饰。 */
+.poster-print--art .poster-photo img { object-position: center 19%; }
+.poster-print--room .poster-photo img { object-position: center 12%; }
+.poster-reactions {
+  height: 14%;
+  padding: .8cqw .25cqw 0;
+  font-size: 2.3cqw;
+  color: #82849d;
+}
+.poster-reactions svg {
+  transform: translateZ(.4cqw);
+  filter: drop-shadow(0 .26cqw 0 #585871) drop-shadow(0 .6cqw .38cqw #21244966);
+}
+.poster-reactions svg:first-child {
+  color: #ff302e;
+  filter: drop-shadow(0 .26cqw 0 #9c182a) drop-shadow(0 .6cqw .38cqw #a81a3466);
+}
+.poster-reactions svg:last-child { margin-left: auto; font-size: .9em; }
+.poster-caption {
+  display: block;
+  font-size: 1.96cqw;
+  font-weight: 800;
+  white-space: nowrap;
+  line-height: 1.5;
+}
+.poster-hashtags {
+  display: block;
+  color: #5e6387;
+  font-size: 1.48cqw;
+  font-weight: 600;
+  white-space: pre;
+}
+.poster-print--room :is(.poster-print-head,.poster-reactions) { flex-direction: row-reverse; }
+.poster-print--room .poster-reactions svg:last-child { margin: 0 auto 0 0; }
+.poster-print--room figcaption { text-align: right; }
+.poster-sticker {
+  --depth: 31px;
+  z-index: 4;
+  width: 17.5%;
+  filter: drop-shadow(0 .9cqw .75cqw #39446d3b);
+  pointer-events: none;
+}
+.poster-sticker--back { z-index: 1; width: 18%; right: 7%; top: 13%; rotate: -13deg; }
+.poster-sticker--under { z-index: 1; top: 77%; left: 3%; width: 20%; rotate: -8deg; }
+.poster-sticker--left { top: 54%; left: 7%; width: 19%; rotate: -16deg; }
+.poster-sticker--front { width: 17%; top: 82%; left: 59%; rotate: 16deg; }
+
+/* 右侧独立画签，顶部给胶带留出位置。 */
+.poster-player-slot {
+  --bookmark-tilt: 3deg;
+  position: absolute;
+  z-index: 4;
+  /* 横向空间不足时，为旋转后的右上角预留屏幕边距。 */
+  right: max(.35%, 52.5% - 50vw);
+  top: 50%;
+  translate: 0 -50%;
+  width: min(20.85%, 50vw - 31%);
+  aspect-ratio: 9/16;
+}
+.poster-player-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  width: min(90vw, 51svh, 28rem);
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+}
+.poster-player-dialog::backdrop {
+  background: #24223e91;
+  backdrop-filter: blur(8px);
+}
+body:has(.poster-player-dialog[open]) { overflow: hidden; }
+.poster-player {
+  --player-blue: #406c8b;
+  --player-rose: #e599b4;
+  --player-mist: #558eb4;
+  --paper: url('./assets/player-art.png');
+  /* 放大后的滑块取自原图上的白色小团子。 */
+  --thumb: var(--paper) 84.75% 90.05% / 1280% auto no-repeat;
+  --thumb-size: 8cqw;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9/16;
+  container-type: inline-size;
+  border-radius: 4.5% / 2.55%;
+  background: linear-gradient(#fbf3f7, #f2f5fb 69%, #ebf3fb);
+  color: var(--player-blue);
+  box-shadow: 0 0 0 2px #ffffffea, 0 4px 0 #8b95b477, 0 14px 32px #37336138;
+}
+.poster-player::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--paper) center / 100% 100% no-repeat;
+  /* 保留画框下方的爱心和右侧发梢，避开原稿里印好的曲名和按键。 */
+  mask:
+    linear-gradient(black 68.8%, transparent 71%),
+    linear-gradient(to right, transparent 75%, black 77%) top left / 100% 85% no-repeat;
+  clip-path: polygon(0 0, 100% 0, 100% 84%, 84% 84%, 84% 82.4%, 80% 82%, 77% 81.7%, 0 81.7%);
+  pointer-events: none;
+}
+.poster-player button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  background: none;
+}
+.poster-player button svg { transition: scale .18s, color .18s; }
+.poster-player button:enabled:is(:hover,:focus-visible) svg { color: #ac507f; scale: 1.14; }
+.poster-player button:enabled:active svg { scale: .92; }
+.poster-player button:disabled { opacity: .55; cursor: default; }
+.poster-zoom, .poster-volume {
+  position: absolute;
+  top: 0;
+  font-size: max(12px, 6.9cqw);
+}
+.poster-zoom {
+  left: 0;
+  width: 100%;
+  height: 69%;
+  cursor: zoom-in;
+  border-radius: 4.5% / 3.7%;
+}
+.poster-zoom svg { position: absolute; left: 6%; top: 6.5%; }
+.poster-player-dialog .poster-zoom { cursor: zoom-out; }
+.poster-volume { width: 19%; right: 0; height: 12.7%; }
+.poster-track, .poster-artist {
+  position: absolute;
+  left: 10%;
+  width: 80%;
+  overflow: hidden;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+.poster-track { top: 70%; font-size: 8cqw; }
+.poster-track strong {
+  font-weight: 900;
+  letter-spacing: .05em;
+  background: linear-gradient(105deg, #be758f, #587fa2 70%, #39698b);
+  background-clip: text;
+  color: transparent;
+}
+.poster-artist { top: 75.8%; color: #596983; font-size: max(9px, 5.1cqw); }
+.poster-controls {
+  position: absolute;
+  display: flex;
+  top: 79.3%;
+  left: 10%;
+  width: 80%;
+  height: 7.3%;
+}
+.poster-controls button { position: relative; width: 20%; height: 100%; }
+.poster-controls button svg { width: 9cqw; height: 7cqw; }
+.poster-controls .poster-prev svg { transform: scaleX(-1); }
+.poster-controls .poster-play svg { width: 6.3cqw; }
+.poster-player-dialog .poster-controls button:is(:first-child,:last-child) svg {
+  width: 6cqw;
+  height: 6cqw;
+  stroke-width: 2.3;
+  color: #6087a2;
+}
+.poster-player input {
+  position: absolute;
+  top: 86.6%;
+  left: 7%;
+  width: 86%;
+  height: 4.4%;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  appearance: none;
+  background:
+    linear-gradient(90deg, transparent var(--played), #fff8 var(--played)) center / 100% max(1px, .46cqw) no-repeat,
+    linear-gradient(90deg, var(--player-rose), var(--player-mist)) center / 100% max(1px, .46cqw) no-repeat;
+}
+.poster-player input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  border-radius: 50%;
+  background: var(--thumb);
+}
+.poster-player input::-moz-range-thumb {
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  border: 0;
+  border-radius: 50%;
+  background: var(--thumb);
+}
+.poster-timeline {
+  position: absolute;
+  top: 91%;
+  left: 5%;
+  width: 90%;
+  display: flex;
+  justify-content: space-between;
+  font: 600 max(9px, 4.7cqw)/1 ui-monospace, Consolas, monospace;
+  color: #526a81;
+  pointer-events: none;
+}
+.poster-eq {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2.2cqw;
+  height: 9cqw;
+  width: 45%;
+}
+.poster-eq i {
+  width: 2.35%;
+  height: 100%;
+  border-radius: 1em;
+  background: color-mix(in srgb, var(--player-mist) var(--tone), var(--player-rose));
+  transform: scaleY(var(--idle));
+}
+/* 画签只倾斜纸面，弹窗和它的点击区域保持正向。 */
+.poster-bookmark {
+  --player-blue: #393658;
+  --player-mist: #7984b7;
+  --thumb: var(--player-mist);
+  --thumb-size: max(9px, 4.5cqw);
+  rotate: var(--bookmark-tilt);
+  border-radius: 4% / 2.25%;
+  box-shadow: 0 0 0 1.5px white, 0 3px 0 #9595b5, 0 9px 23px #302b5f38;
+}
+.poster-player::after {
+  content: '';
+  position: absolute;
+  left: 32%;
+  width: 36%;
+  height: 7%;
+  top: -3.5%;
+  rotate: -4deg;
+  background: repeating-linear-gradient(125deg, #fff3 0 1.9cqw, transparent 2cqw 4cqw), #c6b9edbf;
+  pointer-events: none;
+}
+.poster-player-dialog .poster-player::after { opacity: 0; }
+.poster-bookmark .poster-track-heart {
+  position: absolute;
+  top: 6.6%;
+  right: 9.5%;
+  translate: 50% -50%;
+  width: max(20%, 32px);
+  aspect-ratio: 1;
+  font-size: max(13px, 7.2cqw);
+  color: #9a8bb6;
+}
+.poster-track-heart[aria-pressed="true"] svg { color: #e96c91; fill: currentColor; }
+.poster-bookmark .poster-track { top: 69%; font-size: 7.7cqw; }
+.poster-bookmark .poster-track strong { color: #5a638c; }
+.poster-bookmark .poster-artist { top: 74.65%; font-size: max(8px, 4.95cqw); }
+.poster-bookmark .poster-controls {
+  top: 78.5%;
+  left: 17%;
+  width: 66%;
+  height: 8.9%;
+  justify-content: space-between;
+}
+.poster-bookmark .poster-controls button { width: 28%; }
+.poster-bookmark .poster-controls button svg { width: 10cqw; height: 8cqw; }
+.poster-bookmark .poster-controls .poster-play {
+  width: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: white;
+  background: var(--player-mist);
+  box-shadow: 0 .7cqw 1.3cqw #352b6c29;
+  transition: scale .2s, background .2s;
+}
+.poster-bookmark .poster-play:enabled:is(:hover,:focus-visible) { scale: 1.08; background: #686fa6; }
+.poster-bookmark .poster-play:enabled:is(:hover,:focus-visible) svg { color: white; }
+.poster-bookmark .poster-controls .poster-play svg { width: 7cqw; height: 7cqw; }
+.poster-bookmark[data-playing="false"] .poster-play svg { translate: 8% 0; }
+.poster-bookmark input { top: 87.4%; left: 7.5%; width: 85%; height: 5.2%; }
+.poster-bookmark .poster-timeline { top: 92%; left: 7%; width: 86%; align-items: center; }
+.poster-bookmark .poster-eq { margin: 0; height: 8cqw; width: 43%; }
+
+/* 只移动一张卡。画签离开原位时胶带淡出，快进等操作在靠近中心时出现。 */
+@media (prefers-reduced-motion: no-preference) {
+  .poster-player-dialog:not([data-zoom="open"]) {
+    --extra-opacity: 0;
+    --extra-delay: 0s;
+    --skip-offset: 49%;
+    --title-lift: -1.78cqw;
+    --artist-lift: -2.04cqw;
+  }
+  .poster-player-dialog[data-zoom="closing"] { --bookmark-delay: .17s; }
+  .poster-player-dialog:not([data-zoom="open"]) .poster-player {
+    transform: var(--bookmark-position);
+  }
+  .poster-player-dialog:not([data-zoom="open"])::backdrop { opacity: 0; }
+  .poster-player-dialog[data-zoom] .poster-player {
+    transition: transform .55s cubic-bezier(.22,.74,.22,1);
+  }
+  .poster-player-dialog[data-zoom]::backdrop { transition: opacity .42s ease; }
+  .poster-player-dialog[data-zoom="closing"] .poster-player {
+    transition: transform .38s cubic-bezier(.4,0,.24,1);
+  }
+  .poster-player-dialog[data-zoom="closing"]::backdrop { transition-duration: .35s; }
+  .poster-player-dialog .poster-track { translate: 0 var(--title-lift, 0px); }
+  .poster-player-dialog .poster-artist { translate: 0 var(--artist-lift, 0px); }
+  .poster-player-dialog :is(.poster-track, .poster-artist) { transition: translate .33s ease; }
+  .poster-player-dialog :is(.poster-zoom, .poster-volume, .poster-controls button:first-child, .poster-controls button:last-child) svg {
+    opacity: var(--extra-opacity, 1);
+    transition: opacity .2s var(--extra-delay, .14s) ease, scale .18s, color .18s;
+  }
+  .poster-player-dialog .poster-controls button:nth-child(2) { translate: calc(-1 * var(--skip-offset, 0%)); }
+  .poster-player-dialog .poster-controls button:nth-last-child(2) { translate: var(--skip-offset, 0%); }
+  .poster-player-dialog .poster-controls button:is(:nth-child(2), :nth-last-child(2)) {
+    transition: translate .2s var(--bookmark-delay, 0s) ease;
+  }
+  .poster-player-dialog .poster-play { isolation: isolate; }
+  /* 圆底显到一半时再切换图标颜色，避免白色图标落在浅色纸面上。 */
+  .poster-player-dialog .poster-play svg {
+    transition: scale .18s, color .04s calc(var(--bookmark-delay, 0s) + .04s);
+  }
+  .poster-player-dialog:not([data-zoom="open"]) .poster-play svg { color: white; }
+  .poster-player-dialog .poster-play::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #7984b7;
+  }
+  .poster-player-dialog .poster-play::before,
+  .poster-player-dialog .poster-player::after {
+    opacity: calc(1 - var(--extra-opacity, 1));
+    transition: opacity .18s var(--bookmark-delay, 0s);
+  }
+}
+
+@container (max-width: 190px) {
+  .poster-bookmark .poster-timeline { font-size: 8px; }
+}
+/* 小画签的按钮向上扩展，进度条向下扩展，两个触控区不重叠。 */
+@container (max-width: 240px) {
+  .poster-bookmark .poster-controls {
+    --touch-row: clamp(28px, 24cqw, 38px);
+    top: auto;
+    bottom: 13.5%;
+    height: var(--touch-row);
+    width: clamp(90px, 81%, 132px);
+    left: 50%;
+    translate: -50% 0;
+  }
+  .poster-bookmark .poster-controls button,
+  .poster-bookmark .poster-controls .poster-play {
+    width: 33.333%;
+    aspect-ratio: auto;
+    padding-top: max(0px, var(--touch-row) - 15.8cqw);
+    border-radius: 0;
+  }
+  .poster-bookmark .poster-controls button.poster-play {
+    background: none;
+    box-shadow: none;
+  }
+  .poster-bookmark .poster-play::before {
+    content: '';
+    grid-area: 1/1;
+    width: 15.8cqw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--player-mist);
+    box-shadow: 0 .7cqw 1.3cqw #352b6c29;
+  }
+  .poster-bookmark .poster-play svg { grid-area: 1/1; position: relative; }
+  .poster-bookmark .poster-play:enabled:is(:hover,:focus-visible)::before { background: #686fa6; }
+  .poster-bookmark input {
+    top: 86.5%;
+    height: max(24px, 7%);
+    background-origin: content-box;
+    padding-bottom: max(0px, 24px - 12.44cqw);
+  }
+}
+@container (max-width: 330px) {
+  .poster-player-dialog .poster-controls {
+    top: auto;
+    bottom: 13.4%;
+    left: 5%;
+    width: 90%;
+    height: max(30px, 7.3%);
+  }
+  .poster-player-dialog input {
+    height: max(28px, 4.4%);
+    background-origin: content-box;
+    padding-bottom: max(0px, 28px - 7.82cqw);
+  }
+}
+@container (max-width: 140px) {
+  .poster-bookmark .poster-artist { top: 74%; }
+  .poster-bookmark .poster-eq { width: 38%; }
+}
+@media (forced-colors: active) {
+  .poster-track strong, .poster-name > span { color: CanvasText; -webkit-text-stroke: 0; }
+}
+:is(.poster-hero,.site-header) :focus-visible { outline: 3px solid #ffce37; outline-offset: 3px; }
+@media (max-aspect-ratio: 11/10), (max-width: 700px) {
+  .poster-sky {
+    background:
+      radial-gradient(ellipse 50% 28% at 33% 15%, #ffe4eaed, transparent),
+      radial-gradient(ellipse 83% 34% at 24% 72%, #5b608cbd, transparent),
+      radial-gradient(ellipse 65% 48% at 95% 28%, #dcd1f580, transparent);
+  }
+  .poster-hero { padding: 72px 0 62px; }
+  .poster-layout {
+    width: min(100%, max(345px, (100svh - 134px) * .562), 625px);
+    aspect-ratio: .562;
+  }
+  .poster-stack {
+    --frame-top: 23%;
+    --frame-width: 68%;
+    --backprint-offset: -20.5cqw, -7cqw;
+    top: 0; right: 0; width: 100%; aspect-ratio: .98; translate: none;
+  }
+  .poster-backprint img {
+    transform: translate(-13cqw, -32cqw) scale(1.85);
+    mask-image: linear-gradient(#000b, black 43%, transparent 100%);
+  }
+  .poster-peek { width: 13%; left: 3%; bottom: 78%; }
+  .poster-print--art { top: 19.5%; }
+  .poster-print--room { top: 66%; right: 4%; }
+  .poster-caption { font-size: 2.3cqw; }
+  .poster-sticker--left { top: 55%; left: 5%; }
+  .poster-sticker--front { top: 85%; left: 66%; }
+  .poster-sticker--under { top: 85%; left: 2%; }
+  .poster-sticker--back { top: 7%; }
+  .poster-player-slot { right: 4%; top: 60%; width: 37%; translate: none; }
+  .poster-account img { width: 6.7cqw; }
+  .poster-account { font-size: 3.35cqw; }
+  .poster-tools { gap: 1.1cqw; }
+  .poster-tools button { font-size: 4.2cqw; width: 6cqw; }
+  .poster-intro { left: 4%; width: 49%; top: 60%; translate: none; }
+  .poster-heading { display: grid; grid-template-columns: 37% 63%; align-items: end; }
+  .poster-sign { grid-area: 1/1; align-self: center; margin: 0 3cqw 0 0; font-size: 10.3cqw; }
+  .poster-sign svg { bottom: -1.6cqw; }
+  .poster-name { display: contents; }
+  .poster-name > span:first-child { font-size: 28cqw; grid-area: 1/2; }
+  .poster-name > span:last-child { font-size: 54cqw; grid-area: 2/1/3/3; line-height: .96; }
+  .poster-wave { width: 20%; right: -10%; bottom: -4%; }
+  .poster-bio { margin-top: 5cqw; font-size: max(11px, 6cqw); gap: .25rem; letter-spacing: .02em; }
+  .poster-socials { margin-top: 6cqw; gap: 6cqw; }
+  .poster-socials a { height: max(35px, 17cqw); }
+  .poster-scroll { bottom: 6px; font-size: .6rem; gap: .1rem; }
+  .poster-sparks i:nth-child(1) { width: 7cqw; top: 3%; }
+  .poster-sparks i:nth-child(2) { width: 2.5cqw; top: 7%; }
+  .poster-sparks i:nth-child(3) { display: none; }
+  .poster-sparks i:nth-child(4) { left: 87%; width: 6cqw; }
+  .poster-sparks i:nth-child(5) { top: 25%; width: 6cqw; }
+  .poster-sparks i:nth-child(6) { top: 24%; width: 3cqw; }
+}
+@media (max-width: 700px) and (max-height: 745px) {
+  .poster-hero { padding: 66px 0 28px; }
+  .poster-layout { width: min(100%, max(266px, (100svh - 94px) * .562)); }
+  .poster-scroll { font-size: 0; bottom: 2px; }
+}
+
+/* 纸张先落位，再贴相片与贴纸。持续动效放在子元素上，不改变按钮的点击范围。 */
+@media (prefers-reduced-motion: no-preference) {
+  .poster-name > span, .poster-sign, .poster-bio, .poster-socials {
+    animation: poster-reveal .7s cubic-bezier(.19,.84,.28,1) backwards;
+  }
+  .poster-name > span:first-child { animation-delay: .08s; }
+  .poster-name > span:last-child { animation-delay: .16s; }
+  .poster-bio { animation-delay: .3s; }
+  .poster-socials { animation-delay: .38s; }
+  .poster-sign path { animation: poster-underline .52s .35s ease-out backwards; }
+  .poster-stack[data-art="cover"] .poster-frame > :is(.poster-account,.poster-window,.poster-tools) {
+    animation: poster-paper-in .65s cubic-bezier(.19,.84,.28,1) backwards;
+  }
+  .poster-stack[data-art="custom"] .poster-frame,
+  .poster-print, .poster-player-slot {
+    animation: poster-land .72s cubic-bezier(.2,.94,.29,1.12) backwards;
+  }
+  .poster-print--art { --x: -37%; --tilt: -11deg; animation-delay: .21s; }
+  .poster-print--room { --x: 39%; --tilt: 12deg; animation-delay: .3s; }
+  .poster-player-slot { --y: -14%; --tilt: 4deg; animation-delay: .33s; }
+  .poster-sticker, .poster-pop, .poster-peek, .poster-wave, .poster-notice:not(:empty) {
+    animation: poster-stick .48s var(--delay, 0s) cubic-bezier(.15,.86,.32,1.48) backwards;
+  }
+  .poster-sticker--back { --delay: .32s; }
+  .poster-sticker--under { --delay: .38s; }
+  .poster-sticker--left { --delay: .45s; }
+  .poster-sticker--front { --delay: .54s; }
+  .poster-pop { --delay: .78s; }
+  .poster-peek { --delay: .52s; }
+  .poster-peek img { animation: poster-peek 6s 1s ease-in-out infinite; }
+  .poster-sticker svg, .poster-paper { animation: poster-bob 4.6s ease-in-out infinite; }
+  .poster-wave { animation: poster-stick .48s .68s cubic-bezier(.15,.86,.32,1.48) backwards, poster-bob 4.5s 1.2s ease-in-out infinite; }
+  .poster-print--art .poster-paper { animation-delay: -2.6s; }
+  .poster-sticker--front svg { animation-delay: -1.7s; }
+  .poster-sticker--left svg { animation-duration: 3.6s; }
+  .poster-pop svg { animation: poster-snap 4.6s 1s ease-in-out infinite; }
+  .poster-sparks i, .poster-glint { animation: poster-shine 3s ease-in-out infinite; }
+  .poster-sparks i:nth-child(even), .poster-glint + .poster-glint { animation-delay: -1.7s; }
+  .poster-scroll svg { animation: poster-down 1.8s ease-in-out infinite; }
+  .poster-kisses svg { animation: poster-send 1.04s ease-out; }
+  .poster-kisses svg:nth-child(2) { animation-delay: .17s; }
+  .poster-kisses svg:last-child { animation-delay: .33s; }
+  .poster-hero.is-offscreen * { animation-play-state: paused !important; }
+}
+@keyframes poster-reveal {
+  from { clip-path: inset(100% -25% -25%); translate: 0 26%; opacity: 0; }
+  to { clip-path: inset(-25%); translate: 0 0; opacity: 1; }
+}
+@keyframes poster-underline { from { stroke-dashoffset: 1; } }
+@keyframes poster-paper-in {
+  from { opacity: 0; translate: 0 3cqw; }
+}
+@keyframes poster-land {
+  from { opacity: 0; transform: translate(var(--x, 0),var(--y, 14%)) rotate(var(--tilt, -5deg)) scale(.86); }
+}
+@keyframes poster-stick { from { opacity: 0; scale: .2; } }
+@keyframes poster-bob { 50% { translate: 0 -1.1cqw; } }
+@keyframes poster-peek {
+  0%, 65%, 96%, 100% { rotate: 0deg; }
+  76% { rotate: 6deg; }
+  87% { rotate: -2deg; }
+}
+@keyframes poster-snap {
+  0%, 8%, 16%, 100% { transform: rotate(0); }
+  4%, 12% { transform: rotate(-10deg) scale(1.12); }
+}
+@keyframes poster-shine { 50% { scale: .6; opacity: .42; } }
+@keyframes poster-down { 50% { transform: translateY(5px); } }
+@keyframes poster-send {
+  from { opacity: 1; transform: scale(.42); }
+  28% { opacity: 1; }
+  to { opacity: 0; transform: translate(var(--rise),-18cqw) rotate(-20deg) scale(1.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .poster-hero *, .site-header, .site-header * { transition: none !important; animation: none !important; }
+  .poster-hero .poster-artist .yaron-marquee-box { overflow-x: auto; }
+}

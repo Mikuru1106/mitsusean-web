@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 340" fill="none">
+  <defs>
+    <linearGradient id="paint" x1=".2" y1=".1" x2=".7" y2=".95">
+      <stop stop-color="#ffe4c3"/>
+      <stop offset=".58" stop-color="#ffcabb"/>
+      <stop offset="1" stop-color="#e7cdec"/>
+    </linearGradient>
+    <filter id="bleed" x="-12%" y="-15%" width="124%" height="130%" color-interpolation-filters="sRGB">
+      <feTurbulence baseFrequency=".024 .04" numOctaves="3" result="grain" seed="4"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="25" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="1.4"/>
+    </filter>
+    <path id="twinkle" d="M0-13C1-3 3-1 10 0 2 1 1 4 0 13-1 4-3 1-10 0-2-1-1-4 0-13Z"/>
+  </defs>
+  <g filter="url(#bleed)">
+    <path fill="url(#paint)" opacity=".45" d="M54 189C21 139 75 92 128 79 165 27 221 13 255 45 356 27 374 96 364 132 395 174 339 261 263 262 245 315 137 300 117 271 59 278 28 227 54 189Z"/>
+    <path fill="url(#paint)" opacity=".38" d="M45 133C82 61 187 107 228 69 288 13 369 62 343 132 354 177 394 227 320 236L247 284 163 261C116 300 17 252 68 194 44 184 30 169 45 133Z"/>
+  </g>
+  <g fill="#dc9050">
+    <use href="#twinkle" transform="translate(78 91) rotate(13) scale(1.04)"/>
+    <use href="#twinkle" transform="translate(369 158) rotate(-7) scale(.8)"/>
+    <use href="#twinkle" transform="translate(87 263) rotate(-7) scale(.5)"/>
+    <circle cx="99" cy="72" r="2.8"/><circle cx="353" cy="179" r="2.2"/>
+  </g>
+  <g stroke="#df8390" stroke-width="1.7" stroke-linejoin="round">
+    <use href="#twinkle" transform="translate(347 71) rotate(9) scale(.85)"/>
+    <use href="#twinkle" transform="translate(52 211) rotate(-12) scale(.72)"/>
+    <path stroke-linecap="round" d="M334 43l3-7m13 14 8-8m-1 17 9-3M35 191l-5-4m15-4-3-9"/>
+  </g>
+  <g fill="#c584a2" opacity=".72">
+    <circle cx="62" cy="239" r="2"/><circle cx="364" cy="108" r="3.3"/>
+    <circle cx="57" cy="119" r="2"/><circle cx="329" cy="199" r="2.5"/>
+  </g>
+</svg>

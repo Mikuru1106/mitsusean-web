@@ -1,0 +1,243 @@
+.relic-token {
+  display: inline-block;
+  flex-shrink: 0;
+  height: 1.5em;
+  width: 1.5em;
+  vertical-align: middle;
+  background-image: url('./reliquary/armory.png');
+  background-size: 400% 300%;
+  background-repeat: no-repeat;
+  background-position: var(--sprite-x) var(--sprite-y);
+  filter: drop-shadow(0 1px 1px #130e19);
+  aspect-ratio: 1;
+}
+.relic-token.relic-current {
+  background-image: url('./reliquary/pilgrimage.png');
+}
+#hud .money .relic-token {
+  width: 1.6em;
+  height: 1.6em;
+  margin: -0.17em 0.15em -0.17em 0;
+}
+#hud .potion .relic-token {
+  font-size: 1em;
+  height: 1.9em;
+  width: 1.9em;
+}
+#hud .weapon > .relic-token {
+  width: 2.5em;
+  height: 2.5em;
+}
+#game .item em .relic-token {
+  width: 3.35em;
+  height: 3.35em;
+}
+#game .chance-name .relic-token {
+  height: 1.9em;
+  width: 1.9em;
+}
+#game .counter .relic-token,
+#game .balance .relic-token {
+  margin-right: 0.3em;
+}
+#hud .location em {
+  color: #ebc584;
+  font-style: normal;
+  padding-right: 0.82em;
+  font-family: Georgia, serif;
+  font-weight: 600;
+  font-size: 1.13em;
+  letter-spacing: 0.055em;
+}
+#hud .stage-clear {
+  position: absolute;
+  top: 11%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  font: 1em var(--type);
+  color: #fff1d9;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  background: linear-gradient(90deg, transparent, #151015cc 20%, #151015cb 80%, transparent);
+  padding: 0.42em 3.35em;
+  pointer-events: none;
+  text-shadow: 0 1px 3px #080510;
+  white-space: nowrap;
+}
+#hud .stage-clear b {
+  display: block;
+  color: #f7d18e;
+  font-weight: 500;
+  font-size: 1.12em;
+}
+#hud .stage-clear span {
+  font-size: 0.92em;
+}
+#hud .stage-clear .relic-token {
+  width: 2em;
+  height: 2em;
+}
+#hud .weapon .boon {
+  position: absolute;
+  bottom: 110%;
+  color: #f7d08d;
+  font-style: normal;
+  font-size: 0.83em;
+  text-shadow: 1px 1px #302619;
+  left: 0;
+  background: #18111adb;
+  padding: 0.2em 0.6em;
+}
+#hud .weapon:has(.blood) .boon {
+  bottom: 155%;
+}
+#game .arm-tabs {
+  display: flex;
+  gap: 0.42em;
+  margin: 0.45em 0;
+  justify-content: center;
+}
+#game .arm-tabs button {
+  background: #17121994;
+  border: 1px solid #9b785364;
+  padding: 0.39em 1.45em;
+  color: #b6ab9e;
+  font-size: 0.94em;
+  letter-spacing: 0.09em;
+}
+#game .arm-tabs button:hover,
+#game .arm-tabs button[aria-pressed='true'] {
+  background: linear-gradient(90deg, #77552739, #9872455e, #77552739);
+  color: #ffe3ab;
+  border-color: #b6935f;
+}
+#game .stage-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.29em;
+}
+#game .stage-list span {
+  background: #140f16b0;
+  border: 1px solid #76644c7a;
+  line-height: 1.72;
+  color: #a0998a;
+  font:
+    normal 0.94em/1.7 Georgia,
+    serif;
+}
+#game .stage-list .done {
+  color: #bed4bc;
+  border-color: #7ab39385;
+}
+#game .stage-list .next {
+  color: #ffe0a8;
+  border-color: #ce9e5a;
+  background: #99652a33;
+}
+#game .inventory p.route-next {
+  font-size: 0.87em;
+  color: #e9c477;
+  margin: 0.5em 0;
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  #hud .stage-clear {
+    font-size: 0.83em;
+    top: 17%;
+    padding-inline: 0.9em;
+  }
+}
+#game #stage .pin.wound {
+  pointer-events: none;
+  color: #fff4cf;
+  background: transparent;
+  border: none;
+  filter: none;
+  padding: 0;
+  box-shadow: none;
+  text-shadow:
+    0 1px 2px #130c12,
+    1px 0 #170908,
+    -1px 0 #170908,
+    0 -1px #1a0907,
+    0 2px 4px #110708;
+  font:
+    700 clamp(15px, min(1.46vw, 2.6vh), 26px) / 1 Georgia,
+    'Songti SC',
+    serif;
+  font-variant-numeric: tabular-nums;
+  opacity: var(--inkage);
+}
+#game #stage .pin.wound.break {
+  color: #ccc5bb;
+  font-size: clamp(13px, 1.3vw, 21px);
+}
+#game #stage .pin.wound.blood {
+  color: #ff8a72;
+}
+#game #stage .pin.wound.punish {
+  color: #ffe4a9;
+  letter-spacing: 0.04em;
+}
+#game #stage .pin.wound.gold {
+  color: #ffdd8c;
+  font-size: clamp(21px, min(2.24vw, 3.69vh), 36px);
+  letter-spacing: 0.07em;
+}
+#game.dying #stage .pin.wound,
+#game.finishing #stage .pin.wound:not(.gold) {
+  opacity: 0;
+}
+#game .ledger .inventory section:first-child {
+  align-items: stretch;
+  gap: 0.37em;
+}
+#game .ledger .inventory .stage-list {
+  width: 100%;
+  max-width: 22em;
+  margin: auto;
+}
+#game .ledger .inventory p {
+  margin: 0;
+}
+#game .ledger .inventory .currentgoal {
+  color: #eabe7e;
+  margin: 0.26em 0;
+}
+#game .ledger .inventory .fullmap {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  place-content: stretch;
+  padding: 0.51em;
+  flex: 1 0 min(29vh, 14.5em);
+  min-height: min(29vh, 14.5em);
+  max-height: min(44vh, 26em);
+  overflow: hidden;
+}
+#game .ledger .inventory .fullmap svg {
+  display: block;
+  height: 100%;
+  max-height: none;
+  width: 100%;
+  min-height: 0;
+}
+#game .panel.chart .fullmap {
+  display: block;
+  min-height: 0;
+  overflow: hidden;
+}
+#game .panel.chart .fullmap svg {
+  display: block;
+  margin: auto;
+}
+@media (orientation: portrait) {
+  #game .ledger .inventory .fullmap {
+    height: 28vh;
+    flex: 0 0 28vh;
+    min-height: 0;
+  }
+  #game .ledger .inventory section:first-child {
+    display: flex;
+    align-items: stretch;
+  }
+}

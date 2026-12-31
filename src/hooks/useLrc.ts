@@ -6,7 +6,7 @@ export interface LrcLine {
   text: string;
 }
 
-const CACHE_PREFIX = 'mizusean-lrc-v1:';
+const CACHE_PREFIX = 'mitsusean-lrc-v1:';
 
 /** 歌词里的制作人员信息行（作词/作曲/编曲…），不适合当作歌词滚动 */
 const CREDIT_LINE = /^(作词|作詞|作曲|编曲|編曲|混音|母带|母帶|吉他|贝斯|貝斯|鼓|制作人|製作人|出品|监制|監製|录音|錄音|和声|和聲|统筹|企划|策劃)\s*[:：]/;
@@ -14,7 +14,7 @@ const CREDIT_LINE = /^(作词|作詞|作曲|编曲|編曲|混音|母带|母帶|�
 /** 解析 LRC 文本为 {time, text} 行(多时间标签取首个) */
 export function parseLrc(raw: string): LrcLine[] {
   const lines: LrcLine[] = [];
-  for (const line of raw.split('\n')) {
+  for (const line of raw.split(/\r?\n/)) {
     const m = line.match(/^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/);
     if (!m) continue;
     const time = Number(m[1]) * 60 + Number(m[2]);
@@ -115,7 +115,7 @@ export function useLrc(track: Track): LrcLine[] | null {
     return () => {
       cancelled = true;
     };
-  }, [track.title, track.artist]);
+  }, [track.title, track.artist, track.lyrics]);
 
   return lines;
 }

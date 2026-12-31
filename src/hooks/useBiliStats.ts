@@ -2,6 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { profile } from '../data/content';
 import { snapshots as staticSnaps, snapshotUpdated, type BiliSnapshot } from '../data/history';
 import { asset } from '../lib/asset';
+import {
+  calendarDays, chinaTime, followerGrowth, HISTORY_START, loadHistory, mergeLive,
+  type HistoryFile, type LiveInfo,
+} from '../lib/fanHistory';
 
 /** 大数缩写:98.7万 / 1.2亿 */
 export function formatNum(n: number): string {
@@ -21,51 +25,30 @@ export interface BiliStats {
   updated: string;
   /** true = 已用 B站实时接口覆盖「今日」快照;false = 仅历史快照 */
   live: boolean;
-  /** 最新一天的日涨粉(较昨日;存在缺口时为日均) */
+  today: string;
+  /** 北京时间今日较昨日的增量，缺少对照时为 null */
   rate1: number | null;
   /** 近7日涨粉 */
   rate7: number | null;
-  /** 各项指标的每日增长(按日历日缺口分摊的日均;无有效对比时为 null) */
+  /** 粉丝按自然日对比，其他指标沿用采集间隔日均 */
   daily: { followers: number | null; views: number | null; likes: number | null; videos: number | null };
   snapshots: BiliSnapshot[];
 }
 
-/* ==================================================
-   采集器数据(public/data/fans-history.json)
-   由 scripts/snapshot.mjs 每日写入:日期/粉丝/rate1/rate7
-   ================================================== */
-interface FansHistoryFile {
-  updatedAt: string;
-  snapshots: Array<{
-    date: string;
-    followers: number;
-    views?: number | null;
-    likes?: number | null;
-    videos?: number | null;
-    rate1?: number | null;
-    rate7?: number | null;
-  }>;
-}
+const localHistory = asset('/data/fans-history.json');
+const sources = import.meta.env.DEV
+  ? ['https://raw.githubusercontent.com/Mikuru1106/mitsusean-web/main/public/data/fans-history.json', localHistory]
+  : [localHistory];
 
-/** 历史记录起点:2026-09-01(真实采集开始日,zeroroku 式) */
-const HISTORY_START = '2026-09-01';
+const initialHistory: HistoryFile = {
+  updatedAt: snapshotUpdated,
+  snapshots: staticSnaps.filter(s => s.date >= HISTORY_START),
+};
 
-/** 把采集器 JSON 构建为快照序列(只含 HISTORY_START 起的真实记录)。
- *  播放/获赞/稿件由采集器写入(需 Cookie),缺失时保留 null——「每日增长」只基于真实数据计算,
- *  总量展示时的静态表兜底由 applyStaticFallback 单独负责,避免把兜底恒值误算成 +0。 */
-function buildSnapshots(json: FansHistoryFile): BiliSnapshot[] {
-  return json.snapshots
-    .filter((s) => s.date >= HISTORY_START)
-    .map((j) => ({
-      date: j.date,
-      followers: j.followers,
-      views: j.views ?? Number.NaN,
-      likes: j.likes ?? Number.NaN,
-      videos: j.videos ?? Number.NaN,
-      rate1: j.rate1 ?? null,
-      rate7: j.rate7 ?? null,
-    }))
-    .sort((a, b) => a.date.localeCompare(b.date));
+// 导航、成长记录、页脚共用进行中的请求。只读远端文件，不写入本地采集目录。
+let pendingHistory: Promise<HistoryFile | null> | null = null;
+function fetchHistory() {
+  return pendingHistory ??= loadHistory(sources).finally(() => { pendingHistory = null; });
 }
 
 /** 快照序列里该指标最后一次读到的有效值(采集器某天没采到时用它保底) */
@@ -90,16 +73,7 @@ function applyStaticFallback(s: BiliSnapshot, snaps: BiliSnapshot[]): BiliSnapsh
   };
 }
 
-/** 两个 YYYY-MM-DD 日期的自然日差(按 UTC 求,避免时区换算) */
-function calendarDays(a: string, b: string): number {
-  const [ay, am, ad] = a.split('-').map(Number);
-  const [by, bm, bd] = b.split('-').map(Number);
-  return Math.round(
-    (Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / 86400000,
-  );
-}
-
-type MetricKey = 'followers' | 'views' | 'likes' | 'videos';
+type MetricKey = 'views' | 'likes' | 'videos';
 
 /**
  * 某指标最新快照相对最近一条「有效」快照的每日增长(日均)。
@@ -122,17 +96,6 @@ function dailyDelta(snaps: BiliSnapshot[], key: MetricKey): number | null {
   return null;
 }
 
-/** 粉丝「近7日」累计增长:最新 - 距今≥7天的最近一条快照;不足7天时返回 null */
-function weekDelta(snaps: BiliSnapshot[]): number | null {
-  if (snaps.length < 2) return null;
-  const last = snaps[snaps.length - 1];
-  for (let i = snaps.length - 2; i >= 0; i--) {
-    const gap = calendarDays(snaps[i].date, last.date);
-    if (gap >= 7) return last.followers - snaps[i].followers;
-  }
-  return null;
-}
-
 /* ==================================================
    实时兜底(设计方案 B)
    经代理请求 B站公开接口,取实时粉丝数覆盖「今日」快照;
@@ -144,7 +107,7 @@ function weekDelta(snaps: BiliSnapshot[]): number | null {
    3. 生产环境用已部署的 Cloudflare Worker(workers/bili-proxy.ts):
       浏览器直接请求 B站会被 Referer 校验挡成 403,所以线上必须有这一层转发。
    ================================================== */
-const LIVE_CACHE_KEY = 'mizusean-bili-live';
+const LIVE_CACHE_KEY = 'mitsusean-bili-live';
 const LIVE_TTL = 30 * 60 * 1000;
 
 /**
@@ -164,17 +127,12 @@ const LIVE_API_AVAILABLE = BILI_API_BASE.length > 0;
 /** 数据新鲜度窗口:采集工作流每小时一次,留出延迟余量按 3 小时计 */
 const FRESH_WINDOW = 3 * 60 * 60 * 1000;
 
-interface LiveInfo {
-  follower: number;
-  ts: number;
-}
-
 function readLiveCache(): LiveInfo | null {
   try {
     const raw = localStorage.getItem(LIVE_CACHE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as LiveInfo;
-    if (typeof parsed.follower !== 'number') return null;
+    if (!Number.isSafeInteger(parsed.follower) || !Number.isFinite(parsed.ts)) return null;
     return parsed;
   } catch {
     return null;
@@ -202,99 +160,70 @@ async function fetchLiveFollower(): Promise<number | null> {
   }
 }
 
-export function useBiliStats(): BiliStats {
-  const [snaps, setSnaps] = useState<BiliSnapshot[]>(() =>
-    staticSnaps.filter((s) => s.date >= HISTORY_START).map((s) => ({ ...s, rate1: null, rate7: null })),
-  );
-  const [live, setLive] = useState<LiveInfo | null>(() => {
-    const cached = readLiveCache();
-    return cached && Date.now() - cached.ts < LIVE_TTL ? cached : null;
-  });
-  /** 采集器写入的真实更新时间;读不到时才回退到静态表里写死的常量 */
-  const [fileUpdated, setFileUpdated] = useState<string | null>(null);
+let pendingLive: Promise<number | null> | null = null;
 
-  // 加载采集器写入的每日快照(含 rate1/rate7),失败回退静态表
+export function useBiliStats(): BiliStats {
+  const [history, setHistory] = useState(initialHistory);
+  const [live, setLive] = useState<LiveInfo | null>(null);
+  const [now, setNow] = useState(Date.now);
+
   useEffect(() => {
     let cancelled = false;
-    fetch(asset('/data/fans-history.json'), { cache: 'no-cache' })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((json: FansHistoryFile) => {
-        if (cancelled || !Array.isArray(json?.snapshots)) return;
-        const built = buildSnapshots(json);
-        if (built.length) setSnaps(built);
-        if (typeof json.updatedAt === 'string') setFileUpdated(json.updatedAt);
-      })
-      .catch(() => {
-        /* 回退静态表 */
+    function refresh() {
+      const time = Date.now();
+      setNow(time);
+      fetchHistory().then(file => {
+        if (cancelled || !file) return;
+        // 远端短暂不可用时，保留已经载入的较新历史。
+        setHistory(old => Date.parse(file.updatedAt) >= Date.parse(old.updatedAt) ? file : old);
       });
+
+      const cached = readLiveCache();
+      if (cached && cached.ts <= time && time - cached.ts < LIVE_TTL &&
+          chinaTime(cached.ts).slice(0, 10) === chinaTime(time).slice(0, 10)) {
+        setLive(cached);
+        return;
+      }
+      pendingLive ??= fetchLiveFollower().finally(() => { pendingLive = null; });
+      pendingLive.then(follower => {
+        if (cancelled || follower === null) return;
+        const info = { follower, ts: Date.now() };
+        setLive(info);
+        writeLiveCache(info);
+      });
+    }
+    refresh();
+    const timer = import.meta.env.DEV ? window.setInterval(refresh, 3_600_000) : undefined;
     return () => {
       cancelled = true;
+      window.clearInterval(timer);
     };
   }, []);
 
-  useEffect(() => {
-    if (live && Date.now() - live.ts < LIVE_TTL) return;
-    let cancelled = false;
-    fetchLiveFollower().then((follower) => {
-      if (cancelled || follower === null) return;
-      const info: LiveInfo = { follower, ts: Date.now() };
-      setLive(info);
-      writeLiveCache(info);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [live]);
-
   return useMemo(() => {
-    const snapshots = snaps.slice();
-    let latest = snapshots[snapshots.length - 1];
-    const prev = snapshots[snapshots.length - 2] ?? latest;
-
-    let updated = fileUpdated ?? snapshotUpdated;
-    let isLive = false;
-
-    // 采集工作流每小时跑一次并触发重新部署,因此「更新时间足够新」即视为实时
-    if (fileUpdated) {
-      const fileTs = Date.parse(fileUpdated);
-      if (Number.isFinite(fileTs) && Date.now() - fileTs < FRESH_WINDOW) isLive = true;
-    }
-
-    if (live) {
-      // 实时粉丝数覆盖「今日」快照(views/likes/videos 无免登录实时接口,沿用快照值)
-      const liveLatest: BiliSnapshot = { ...latest, followers: live.follower };
-      snapshots[snapshots.length - 1] = liveLatest;
-      latest = liveLatest;
-      const fetchedAt = new Date(live.ts);
-      const pad = (n: number) => String(n).padStart(2, '0');
-      const offset = -fetchedAt.getTimezoneOffset();
-      const sign = offset >= 0 ? '+' : '-';
-      updated = `${fetchedAt.getFullYear()}-${pad(fetchedAt.getMonth() + 1)}-${pad(fetchedAt.getDate())}T${pad(fetchedAt.getHours())}:${pad(fetchedAt.getMinutes())}:${pad(fetchedAt.getSeconds())}${sign}${pad(Math.floor(Math.abs(offset) / 60))}:${pad(Math.abs(offset) % 60)}`;
-      isLive = true;
-    }
-
-    // 每日增长只基于真实快照计算;总量展示时给播放/获赞/稿件补静态值兜底
+    const today = chinaTime(now).slice(0, 10);
+    const freshLive = live && now - live.ts < LIVE_TTL ? live : null;
+    const { snapshots, updatedAt } = mergeLive(history, freshLive, today);
+    const latest = snapshots[snapshots.length - 1];
+    const rate1 = followerGrowth(snapshots, today, 1);
+    const timestamp = Date.parse(updatedAt);
     return {
+      today,
       latest: applyStaticFallback(latest, snapshots),
-      prev,
-      updated,
-      live: isLive,
-      rate1: dailyDelta(snapshots, 'followers'),
-      rate7: weekDelta(snapshots),
+      prev: snapshots[snapshots.length - 2] ?? latest,
+      updated: chinaTime(timestamp),
+      live: latest.date === today && now - timestamp < FRESH_WINDOW,
+      rate1,
+      rate7: followerGrowth(snapshots, today, 7),
       daily: {
-        followers: dailyDelta(snapshots, 'followers'),
+        followers: rate1,
         views: dailyDelta(snapshots, 'views'),
         likes: dailyDelta(snapshots, 'likes'),
         videos: dailyDelta(snapshots, 'videos'),
       },
       snapshots,
     };
-  }, [snaps, live, fileUpdated]);
-}
-
-/** 取最近 n 天快照 */
-export function recentSnapshots(stats: BiliStats, days: number): BiliSnapshot[] {
-  return stats.snapshots.slice(Math.max(0, stats.snapshots.length - days));
+  }, [history, live, now]);
 }
 
 /** 数字滚动动画(1.2s ease-out) */
@@ -305,7 +234,8 @@ export function useCountUp(target: number, duration = 1200): number {
     let raf = 0;
     const t0 = performance.now();
     const tick = (t: number) => {
-      const p = Math.min(1, (t - t0) / duration);
+      // 首帧的时间戳可能早于 effect 执行时间，避免加载快照时短暂显示负数。
+      const p = Math.max(0, Math.min(1, (t - t0) / duration));
       const eased = 1 - Math.pow(1 - p, 3);
       setValue(Math.round(target * eased));
       if (p < 1) raf = requestAnimationFrame(tick);

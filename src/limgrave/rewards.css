@@ -1,0 +1,190 @@
+#game .panel.rewards {
+  width: min(49em,96vw);
+  max-height: 94dvh;
+  overflow-y: auto;
+  font-size: clamp(13px,min(1.46vw,2.35dvh),23px);
+  padding: 1.6em 2em;
+  gap: .66em;
+  --brass: #e6c183;
+  --edge: #94754877;
+  --ash: #c3b396;
+}
+#game .rewards > * { flex-shrink: 0 }
+#game .rewards p { margin: .2em 0 .55em; font-size: .92em; color: #d7cbaf }
+#game .rewards .cards { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .72em }
+#game .rewards .gift {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: .82em;
+  padding: 1.26em .85em;
+  min-width: 0;
+  justify-content: start;
+  border-radius: 0;
+}
+#game .rewards .gift strong { font: 600 1.2em SimSun,serif; min-width: 0; color: #ffedc2 }
+#game .rewards .gift small { font-size: .88em; text-align: center; line-height: 1.65; min-height: 0; flex: 1 }
+#game .rewards .gift em { flex: none; width: 4.2em; height: 4.2em }
+#game .rewards .gift .relic-token { width: 100%; height: 100% }
+#game .rewards .reward-type { letter-spacing: .25em; color: #e1c387; font-size: .8em }
+#game .rewards .reward-note { color: #dcbf85; font-size: .78em; border-top: 1px solid #987b525e; padding-top: .7em; width: 100% }
+#game .rewards .gift kbd { position: absolute; top: .73em; left: .76em; font-size: .76em }
+#game .rewards .vault-comparison { width: 100% }
+#game .rewards summary { padding: .7em 0; text-align: center; cursor: pointer; color: #edd29d; font-size: .91em }
+#game .rewards .balance { margin-top: .25em }
+#game .rewards .synergy { font-size: .78em; color: #c7e7ca; position: static }
+@media(max-height: 535px) and (orientation: landscape) {
+  #game .panel.rewards { padding: .62em 1.26em; gap: .22em; font-size: 12px }
+  #game .rewards h2 { font-size: 1.4em }
+  #game .rewards .gift { padding: .65em; gap: .36em }
+  #game .rewards .gift em { height: 2.75em; width: 2.75em }
+  #game .rewards .divider { display:none }
+}
+@media(max-width: 610px) and (orientation: portrait) {
+  #game .panel.rewards { padding: 1.34em 1em; gap: .58em }
+  #game .rewards h2 { font-size: 1.32em; letter-spacing: .07em }
+  #game .rewards .cards { grid-template-columns: 1fr }
+  #game .rewards .gift { display: grid; grid-template-columns: 4.2em 1fr; gap: .38em .95em; padding: .88em; text-align: left }
+  #game .rewards .gift em { grid-area: 1 / 1 / 5 / 2; align-self: center; font-size: .94em }
+  #game .rewards .gift :is(.reward-type,strong,small,.reward-note,.synergy) { grid-column: 2; text-align: left }
+  #game .rewards .reward-note { padding-top: .4em }
+  #game .rewards .gift kbd { display: none }
+  #game .rewards .comparison { font-size: .85em }
+}
+
+#game .smith-ore { filter: drop-shadow(0 2px 3px #100a05) }
+#game .bag-pouch .smith-ore { width: 1.62em; height: 1.62em; vertical-align: middle }
+
+#game .rewards .elite-loot { display: block; color: #f3ce87; line-height: 1.55; margin-bottom: .3em }
+#game .rewards .reward-key { font-size: .86em; opacity: .78 }
+@media(pointer:coarse) { #game .rewards .reward-key { display:none } }
+
+/* Equipment offers, the nine suggested builds, and the ash list share
+   the same inventory art and brass dividers as the pouch. */
+#game .elite-choice .carried-gear,
+#game .elite-choice .worn-charms {
+  display: inline-block;
+  color: #e5d5af;
+}
+#game .elite-choice .worn-charms {
+  border-left: 1px solid #a6864c88;
+  margin-left: .74em;
+  padding-left: .98em;
+}
+#game .elite-choice .gift {
+  gap: .63em;
+  padding: 1.05em .82em;
+}
+#game .elite-choice .gift small {
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+#game .elite-choice .gift .synergy {
+  padding: 0;
+  background: transparent;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #b2dabf;
+}
+#game .elite-choice .gift[data-category="ash"] .reward-type { color: #bedbe4 }
+#game .elite-choice .gift[data-category="charm"] .reward-type { color: #eac484 }
+#game .elite-choice .gift[data-category="weapon"] .reward-type { color: #e7c5af }
+#game .elite-choice .gift em .gilt { width: 85%; height: 85% }
+#game .ash-mark { width: 1.5em; height: 1.5em; vertical-align: middle; margin-right: .32em; flex-shrink: 0; filter: drop-shadow(0 2px 2px #120d0b) }
+#game .elite-choice .gift em .ash-mark { width: 94%; height: 94%; margin: 0 }
+#game .covenant .ash-row .ash-mark { width: 1.85em; height: 1.85em; margin: 0 }
+#game .elite-choice .vault-comparison summary { padding: .3em 0 }
+#game .elite-choice .cards:has(> :only-child) { grid-template-columns: 1fr }
+#game .elite-choice .cards:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2,minmax(0,1fr)) }
+#game .ledger .bag-links {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: .56em;
+}
+#game .ledger .inventory .bag-links button { padding: .33em .75em }
+#game .panel.builds-guide {
+  width: min(62em, 96vw);
+  padding: .98em 1.74em;
+  font-size: clamp(13px, min(1.35vw, 2.06dvh), 22px);
+  max-height: 94dvh;
+  overflow-y: auto;
+  gap: .45em;
+}
+#game .builds-guide > * { flex-shrink: 0 }
+#game .builds-guide > p { font-size: .89em; margin: .3em 0 }
+#game .build-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .66em;
+  margin: .28em 0 .48em;
+}
+#game .build-grid article {
+  border-block: 1px solid #ab8a5440;
+  background: linear-gradient(100deg, #0c090ba8, #0e0c1060);
+  padding: .57em .92em .74em;
+  text-align: left;
+}
+#game .build-grid .in-hand { border-color: #ddbd70a3; background: linear-gradient(108deg,#67432559,#39241947) }
+#game .build-grid .complete { border-color: #b3cd96; background: linear-gradient(108deg,#4b67375c,#262d215e) }
+#game .build-grid header {
+  position: static;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: .52em;
+  margin-bottom: .18em;
+  color: #ffe8b6;
+}
+#game .build-grid header .relic-token { width: 2.12em; height: 2.12em }
+#game .build-grid header strong { font: 600 1.09em SimSun,serif; letter-spacing: .07em }
+#game .build-grid header small { font-size: .76em; margin-left: auto; color: #f3ce8e }
+#game .build-grid article > div { display: flex; flex-wrap: wrap; gap: .66em; line-height: 1.6; font-size: .86em }
+#game .build-grid .worn { color: #c7eab9 }
+#game .build-grid .stored { color: #f0c584 }
+#game .build-grid .missing { color: #d0c0a7 }
+#game .build-grid article p {
+  padding-top: .46em;
+  margin: .4em 0 0;
+  text-align: left;
+  border-top: 1px solid #c39d5a38;
+  font-size: .79em;
+  line-height: 1.5;
+  color: #d9c8a6;
+}
+#game .covenant .ash-row:disabled { opacity: .76 }
+#game .panel.covenant .ash-row[aria-pressed="true"] {
+  opacity: 1;
+  background: linear-gradient(90deg, #74915235, transparent);
+}
+#game .covenant .ash-row[aria-pressed="true"] strong { color: #b5dcba }
+#game .covenant .ash-row .fp-meta { color: #b7cbd1; margin-top: .28em }
+#game .covenant .ash-row .oath-sigil { width: 1.85em; height: 1.85em; margin: 0 }
+#game .covenant p.pouch-heading { color: #dfc180; border-top: 1px solid #b3915044; padding-top: .55em }
+@media(max-aspect-ratio: 11/10) {
+  #game .covenant:has(.ash-row) + .cov-effect { display: none }
+}
+@media(max-height: 535px) and (orientation: landscape) {
+  #game .panel.elite-choice { width: min(58em,96vw); max-height: 97dvh }
+  #game .elite-choice .gift { padding: .54em .62em; gap: .29em }
+  #game .elite-choice .gift small { font-size: .91em; line-height: 1.39 }
+  #game .elite-choice .gift .reward-note { padding-top: .37em }
+  #game .elite-choice .elite-loot { margin-bottom: 0 }
+  #game .elite-choice > p { margin: 0 }
+  #game .elite-choice .balance button { padding: .39em .96em }
+}
+@media(max-width: 860px) {
+  #game .build-grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
+@media(max-width: 610px) and (orientation: portrait) {
+  #game .panel.elite-choice { font-size: clamp(13px,1.73dvh,15px) }
+  #game .elite-choice .gift { gap: .4em .8em; padding: .78em .97em }
+  #game .elite-choice .gift em { grid-row: 1/6 }
+  #game .elite-choice .worn-charms { display: block; margin: .23em 0 0; border: none; padding: 0 }
+  #game .elite-choice .cards:has(> :nth-child(2):last-child),
+  #game .build-grid { grid-template-columns: 1fr }
+  #game .panel.builds-guide { padding: 1.38em 1em; font-size: 14px }
+  #game .panel.builds-guide h2 { font-size: 1.33em }
+}

@@ -1,0 +1,32 @@
+const paths = {
+  scan:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3M4 12h16M8 8h2m4 0h2M8 16h2m4 0h2',
+  rain:'M6 14a5 5 0 1 1 1-10 6 6 0 0 1 11 2 4 4 0 1 1 0 8M8 13l-2 6m7-6-2 8m7-8-2 6',
+  snow:'M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3M3 11l4-2V5m10 14v-4l4-2M3 13l4 2v4M17 5v4l4 2',
+  noon:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z',
+  moon:'M10 3a9.2 9.2 0 1 0 11 11A8.2 8.2 0 0 1 10 3ZM17.5 3.5v5m-2.5-2.5h5',
+  sun:'M2 17h20M6 21h12M6 16a6 6 0 0 1 12 0M12 2v4M3 7l2 2m14 0 2-2',
+  eye:'M2 12Q12-4 22 12 12 28 2 12ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+  full:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',
+  tasks:'M9 4h6v4H9zM9 6H5v15h14V6h-4M8 14l3 3 5-6',
+  sound:'M4 10v4m4-9v14m4-17v20m4-15v10m4-7v4',
+  playlist:'M3 5h11M3 10h8M3 15h5M16 17.5V6l5-1.5M16 17.5a3 2.5 0 1 1-6 0 3 2.5 0 0 1 6 0Z',
+  search:'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0ZM15.5 15.5 21 21',
+  add:'M5 12h14M12 5v14',
+  heart:'M12 20.6 3.5 12A5.6 5.6 0 0 1 12 4.8 5.6 5.6 0 0 1 20.5 12Z',
+  list:'M4 10V8a3 3 0 0 1 3-3h13l-3-3m3 3-3 3M20 14v2a3 3 0 0 1-3 3H4l3-3m-3 3 3 3',
+  one:'M4 10V8a3 3 0 0 1 3-3h13l-3-3m3 3-3 3M20 14v2a3 3 0 0 1-3 3H4l3-3m-3 3 3 3M10.7 10.4l1.8-1.3v6',
+  shuffle:'M3 6h2.5c5 0 7 12 12 12H21m-3-3 3 3-3 3M3 18h2.5c2 0 3.5-2 4.7-3.7m3.6-4.6C15 8 16 6 18 6h3m-3-3 3 3-3 3',
+  external:'M13 4h7v7M20 4 10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5',
+  cloud:'M7 18H6a4.5 4.5 0 0 1-.7-9 7 7 0 0 1 13.4.1 4.5 4.5 0 0 1-.7 9h-1M10 11l5 3-5 3Z',
+  land:'M3 4h18v16H3zM3 17l6-7 5 6 3-3 4 4M15 8h1',
+  book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  play:'M7 4v16l13-8Z',pause:'M8 5v14m8-14v14',
+  skip:'M5 5 15.5 12 5 19Z M19 5v14',
+  volume:'M3 9h4l5-4v14l-5-4H3ZM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14',
+  mute:'M3 9h4l5-4v14l-5-4H3ZM16 9l6 6M22 9l-6 6',
+  close:'M5 5l14 14M5 19 19 5',reset:'M3 10a9 9 0 1 1 1 7M3 4v6h6',
+  down:'M5 9l7 7 7-7',code:'M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16',
+}
+export const icon = key => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[key]+'"/></svg>'
+document.querySelectorAll('[data-icon]').forEach(button=>button.insertAdjacentHTML('afterbegin',icon(button.dataset.icon)))
+

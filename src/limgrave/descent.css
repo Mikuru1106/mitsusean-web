@@ -1,0 +1,1008 @@
+/* Equipment and the forge use one slate, aligned to the same scale. */
+#game .panel.workbench,
+#game .fortune.settled {
+  font-size: clamp(13px, min(1.35vw, 2.19dvh), 23px);
+  width: min(43em, 96vw);
+  padding: 1.45em 2em 1.55em;
+  gap: 0.72em;
+  --brass: #d8b376;
+  --ash: #b4aa97;
+  --edge: #bb9d6649;
+}
+#game .workbench > *:not(.round),
+#game .fortune.settled > * {
+  flex-shrink: 0;
+}
+#game .workbench h2 {
+  font-size: 1.54em;
+  letter-spacing: 0.16em;
+}
+#game .workbench p {
+  color: #d4c5a6;
+  font-size: 0.89em;
+  margin: 0;
+  text-align: center;
+}
+#game .workbench .divider {
+  margin-block: 0;
+}
+#game .workbench .round {
+  right: 0.94em;
+  top: 0.84em;
+}
+#game .comparison {
+  width: 100%;
+  font-size: 1em;
+  line-height: 1.26;
+  color: #f3e6cb;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.compare-names,
+.stat-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.8em;
+  width: 100%;
+}
+.compare-names {
+  position: relative;
+  border-block: 1px solid var(--edge);
+  background: linear-gradient(90deg, #120e1190, #5648396b, #9e753627);
+  padding-block: 0.55em;
+}
+.compare-names > i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--brass);
+  font-style: normal;
+}
+#game .weapon-name {
+  display: flex;
+  align-items: center;
+  gap: 0.88em;
+  min-width: 0;
+  padding-left: 0.9em;
+}
+#game .weapon-name:only-child {
+  grid-column: 1 / -1;
+  justify-content: center;
+  padding-left: 0;
+}
+#game .weapon-name > em {
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  background: radial-gradient(#68503080, #0e0c0dd1);
+  border: 1px solid #9a744262;
+  box-shadow: inset 0 0 0.45em #0008;
+  width: 3.6em;
+  height: 3.6em;
+  flex-shrink: 0;
+}
+#game .weapon-name > em > * {
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+}
+#game .weapon-name > div {
+  display: grid;
+  row-gap: 0.18em;
+  min-width: 0;
+}
+#game .weapon-name small {
+  font-size: 0.77em;
+  letter-spacing: 0.04em;
+  color: var(--ash);
+}
+#game .weapon-name strong {
+  color: #f4e8d1;
+  font-size: 1.12em;
+  font-weight: 400;
+}
+#game .weapon-name:last-child strong {
+  color: #ffe0a1;
+}
+#game .weapon-name span {
+  color: #dbba81;
+  font-size: 0.83em;
+}
+#game .stat-pair {
+  margin-top: 0.56em;
+  gap: 1.7em;
+  padding: 0 0.5em;
+}
+#game .stat-pair h4 {
+  margin: 0 0 0.19em;
+  font: 400 1.04em var(--type);
+  color: var(--brass);
+  padding-bottom: 0.22em;
+  border-bottom: 1px solid var(--edge);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#game .stat-pair h4 small {
+  font-size: 0.7em;
+  color: #b7aa93;
+}
+#game .arow,
+#game .ascaling {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 26% 10% 25% 7%;
+  min-height: 1.69em;
+  font-size: 0.92em;
+}
+#game .arow em,
+#game .arow b,
+#game .ascaling em,
+#game .ascaling b {
+  font-style: normal;
+  text-align: right;
+  font-weight: 400;
+}
+#game .arow > span,
+#game .ascaling > span {
+  color: #e6d6bc;
+}
+#game .arow > em,
+#game .ascaling > em {
+  color: #b9b1a7;
+}
+#game .arow i,
+#game .ascaling i {
+  color: #97876d;
+  text-align: center;
+  font-style: normal;
+}
+#game .arow small {
+  font-size: 0.8em;
+  text-align: right;
+}
+#game .arow.better :is(b, small) {
+  color: #9de2b6;
+}
+#game .arow.worse :is(b, small),
+#game .smith-price .missing {
+  color: #ff9786;
+}
+#game .ascaling b:nth-child(2) {
+  grid-column: 2/6;
+  color: #d4bd92;
+}
+#game .workbench .replace {
+  color: #cfc0a9;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.88em;
+  border-top: 1px solid var(--edge);
+  padding-top: 0.43em;
+  gap: 0.5em;
+}
+#game .workbench .replace b {
+  color: #ffda93;
+  font-weight: 400;
+}
+#game .workbench .replace button {
+  color: var(--brass);
+  display: flex;
+  align-items: center;
+  gap: 0.36em;
+  padding: 0.4em 0.6em;
+  border: 1px solid var(--edge);
+  background: #44372360;
+}
+#game .panel .choice-bar,
+#game .smith-acts,
+#game .smith-select {
+  display: flex;
+  align-items: stretch;
+  gap: 0.6em;
+  width: 100%;
+}
+#game .panel :is(.choice-bar, .smith-acts, .smith-select) .option,
+#game button.inspect-arms {
+  margin: 0;
+  justify-content: center;
+  display: flex;
+  align-items: center;
+  padding: 0.54em 0.25em;
+  font-size: 0.96em;
+  text-align: center;
+  gap: 0.52em;
+  border: 1px solid #897145a1;
+  color: #f3dbaa;
+  min-height: 2.75em;
+  background: #161418aa;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+#game .panel :is(.choice-bar, .smith-acts, .smith-select) .option strong {
+  color: inherit;
+  font-size: 1em;
+  font-weight: 400;
+}
+#game .panel :is(.choice-bar, .smith-acts, .smith-select) .option:is(.active, :hover, :focus-visible):enabled,
+#game .smith-select .option[aria-pressed='true'],
+#game button.inspect-arms:is(.active, :hover) {
+  background: linear-gradient(90deg, #63402186, #9c7342a8, #63402186);
+  border-color: #edcb8d;
+  color: #fff0cd;
+}
+#game .panel .choice-bar .lucky {
+  color: #ffe79e;
+}
+#game .choice-bar svg,
+#game .smith-price svg,
+#game .replace svg {
+  width: 1.14em;
+  height: 1.14em;
+}
+#game .smith-select .option small {
+  font-size: 0.81em;
+  color: var(--ash);
+}
+#game .smith-price {
+  display: flex;
+  align-items: center;
+  gap: 1.4em;
+  justify-content: space-between;
+  color: #ecd29f;
+  padding: 0.61em 0.5em 0.3em;
+  width: 100%;
+  border-top: 1px solid var(--edge);
+}
+#game .smith-price span {
+  display: flex;
+  align-items: center;
+  gap: 0.44em;
+}
+#game .smith-price span .token {
+  width: 1.7em;
+  height: 1.6em;
+}
+#game .inspect-arms {
+  width: 100%;
+}
+#game .fortune.settled {
+  gap: 0.32em;
+  padding-block: 1.1em;
+}
+#game .settled .comparison {
+  margin: 0.54em auto;
+  font-size: 0.92em;
+}
+#game .settled .chance-name,
+#game .settled .divider {
+  display: none;
+}
+#game .settled .machine {
+  font-size: 0.55em;
+}
+#game .settled .traits {
+  font-size: 0.89em;
+  margin-block: 0.4em;
+}
+#game .settled #roll-result {
+  font-size: 1em;
+  line-height: 1.3;
+}
+#game .warps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  flex-shrink: 0;
+}
+#game .warps .option {
+  height: auto;
+  white-space: normal;
+  font-size: 0.95em;
+  margin: 0;
+  min-height: 3em;
+  padding: 0.56em;
+  justify-content: flex-start;
+}
+#game .panel {
+  touch-action: pan-y;
+}
+#game .panel > .cards,
+#game .panel > .warps,
+#game .panel > .forge-grid,
+#game .panel > .inventory,
+#game .panel > .choice,
+#game .panel > .option {
+  flex-shrink: 0;
+}
+#game .panel .lever {
+  touch-action: none;
+}
+#game.crossing-floor #menu {
+  backdrop-filter: none;
+  background: transparent;
+  animation: none;
+}
+#game .descent {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #07070b;
+  isolation: isolate;
+  --words: 0;
+  --advance: 0;
+}
+.descent canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  z-index: -1;
+}
+.descent::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-block: 6.8dvh solid #060607;
+  box-shadow: 0 0 10vmin 1vmin #040207ab inset;
+  pointer-events: none;
+}
+#game .crossing {
+  position: absolute;
+  bottom: 20%;
+  color: #f4d289;
+  font-family: SimSun, 'Songti SC', serif;
+  text-shadow: 0 0.11em 0.19em #000;
+  text-align: center;
+  opacity: var(--words);
+  font-size: clamp(13px, min(1.71vw, 2.96vh), 32px);
+  letter-spacing: 0.2em;
+  transform: translateY(calc((0.5 - var(--advance)) * 0.45em));
+  isolation: isolate;
+}
+#game .crossing::before {
+  content: '';
+  position: absolute;
+  inset: -25% -32%;
+  background: radial-gradient(ellipse, #0e0b0be8, transparent 70%);
+  z-index: -1;
+}
+#game .crossing small {
+  display: block;
+  color: #e0c69c;
+  font: 1em Georgia, serif;
+}
+.pilgrimage {
+  margin: 0.85em auto;
+  width: min(16em, 74vw);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.95em;
+}
+.pilgrimage::before,
+.pilgrimage::after {
+  content: '';
+  height: 1px;
+  max-width: 6em;
+  flex: 1;
+  background: linear-gradient(to right, transparent, #cb9c5c);
+}
+.pilgrimage::after {
+  transform: rotate(180deg);
+}
+.pilgrimage i {
+  width: 0.36em;
+  height: 0.36em;
+  transform: rotate(45deg);
+  background: #1b1718;
+  border: 1px solid #dfc48c;
+}
+.pilgrimage i.done {
+  background: #d4a755;
+}
+.pilgrimage i.next {
+  box-shadow: 0 0 0.86em 0.19em #f7cf60;
+  transform: rotate(45deg) scale(1.6);
+  background: #ffefb9;
+}
+#game .crossing h2 {
+  font-weight: 400;
+  color: #fff0c8;
+  letter-spacing: 0.19em;
+  text-indent: 0.19em;
+  font-size: 2.04em;
+  margin: 0.31em auto 0.47em;
+}
+#game .descent button {
+  position: absolute;
+  bottom: 7dvh;
+  z-index: 1;
+  right: 4vw;
+  font-size: clamp(13px, 1.1vw, 21px);
+  letter-spacing: 0.14em;
+  color: #ffe0ad;
+  min-height: 46px;
+  padding: 0.5em 1em;
+  opacity: var(--words);
+}
+@media (max-width: 650px) and (orientation: portrait) {
+  #game .panel.workbench,
+  #game .panel.fortune.settled {
+    padding: 1.2em 0.8em;
+    font-size: clamp(12px, 3.4vw, 17px);
+    gap: 0.65em;
+  }
+  #game .workbench h2 {
+    font-size: 1.33em;
+  }
+  #game .workbench .round {
+    top: 0.5em;
+    right: 0.5em;
+  }
+  #game .compare-names {
+    gap: 0.74em;
+    padding: 0.5em 0.1em;
+  }
+  #game .compare-names > i {
+    display: none;
+  }
+  #game .weapon-name {
+    gap: 0.36em;
+    padding-left: 0.28em;
+  }
+  #game .weapon-name strong {
+    font-size: 1em;
+  }
+  #game .weapon-name small {
+    font-size: 0.74em;
+    letter-spacing: 0;
+  }
+  #game .weapon-name > em {
+    width: 2.18em;
+    height: 2.18em;
+  }
+  #game .stat-pair {
+    grid-template-columns: 1fr;
+    gap: 0.6em;
+    padding-inline: 4%;
+  }
+  #game .arow,
+  #game .ascaling {
+    min-height: 1.5em;
+    font-size: 0.98em;
+  }
+  #game .stat-pair h4 {
+    font-size: 0.99em;
+  }
+  #game .panel .choice-bar .option,
+  #game .panel .smith-acts .option {
+    min-height: 40px;
+    font-size: 0.95em;
+  }
+  #game .smith-acts {
+    flex-wrap: wrap;
+    gap: 0.41em;
+  }
+  #game .smith-acts .option:last-child {
+    flex-basis: 100%;
+  }
+  #game .smith-price {
+    font-size: 0.92em;
+    gap: 0.2em;
+    padding-inline: 0.2em;
+  }
+  #game .workbench .replace {
+    font-size: 0.89em;
+  }
+  #game .workbench .replace button {
+    min-height: 36px;
+  }
+}
+@media (orientation: landscape) and (max-height: 570px) {
+  #game .panel.workbench,
+  #game .panel.fortune.settled {
+    padding: 0.88em 1.6em;
+    gap: 0.34em;
+    font-size: clamp(11px, 3.23dvh, 15px);
+    width: min(48em, 97vw);
+  }
+  #game .workbench .divider,
+  #game .settled h2 {
+    display: none;
+  }
+  #game .workbench h2 {
+    font-size: 1.28em;
+  }
+  #game .workbench .round {
+    top: 0.4em;
+    right: 0.7em;
+  }
+  #game .workbench .stat-pair {
+    margin-top: 0.1em;
+  }
+  #game .arow,
+  #game .ascaling {
+    min-height: 1.39em;
+  }
+  #game .workbench .replace {
+    padding-top: 0.11em;
+  }
+  #game .workbench .compare-names {
+    padding-block: 0.28em;
+  }
+  #game .smith-page .smith-select .option {
+    min-height: 2.24em;
+  }
+  #game .smith-page .smith-price {
+    padding: 0.32em;
+  }
+}
+#game #hud.parry-wait :is(.guard, .buckler) {
+  color: #b1a793;
+}
+#game #hud:is(.parry-cue, .parry-open, .parry-success) :is(.guard, .buckler) {
+  color: #fff3ce;
+  background: radial-gradient(ellipse at 50% 96%, #8c5b24, #3b291b 82%);
+  border-color: #ffe4a0;
+  box-shadow:
+    0 0 0.2em #fff4c2,
+    0 0 1.16em #eba837aa,
+    inset 0 0 0.63em #e199363d;
+}
+#game #hud.parry-success :is(.guard, .buckler) {
+  filter: brightness(1.72);
+}
+#game #hud.parry-success .journey-flash {
+  font-size: 1.05em;
+  color: #fff8c8;
+  text-shadow:
+    0 0 6px #ffcc64,
+    0 2px 4px #160e07;
+}
+@media (max-height: 450px) {
+  #game .panel .settings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2em;
+  }
+  #game .panel .settings label:has(input[type='range']) {
+    grid-column: 1/-1;
+  }
+  #game .panel .settings label {
+    padding-block: clamp(0.28em, calc(4.2vh - 7px), 0.85em);
+  }
+  #game .panel:has(.settings) {
+    width: min(34em, 95vw);
+  }
+  #game .panel:has(.settings) .death-options button {
+    min-height: 2.82em;
+  }
+}
+
+#game .death-options {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.6em;
+  padding-top: 0.74em;
+  border-top: 1px solid #bc9a5a66;
+  font-size: 0.88em;
+  flex-shrink: 0;
+}
+#game .death-options strong {
+  font-weight: 400;
+  color: #ffdfa0;
+}
+#game .death-options span {
+  font-size: 0.9em;
+  text-align: right;
+  color: #e6d8bb;
+}
+#game .death-options small,
+#game .death-options div {
+  grid-column: 1/-1;
+  color: #baa888;
+}
+#game .death-options div {
+  display: flex;
+  gap: 0.45em;
+}
+#game .death-options button {
+  flex: 1 1 auto;
+  padding: 0.55em;
+  min-height: 2.45em;
+  border: 1px solid #b99a624b;
+  background: #382f26;
+  color: #e1cca5;
+}
+#game .call-select select {
+  color: #d7c59f;
+  font: inherit;
+  border: 1px solid #b99a624b;
+  background: #1e1d1a;
+  padding: 0.38em;
+  min-width: 0;
+  flex: 1;
+  color-scheme: dark;
+}
+#game .call-select button {
+  flex: 0 0 auto;
+}
+#game .death-options .sound-picker button {
+  flex: 1 1 0;
+  padding-inline: 0.12em;
+  min-width: 0;
+  white-space: nowrap;
+  color: #d6c5a1;
+  background: #201f20;
+}
+#game .death-options .sound-picker button[aria-pressed='true'] {
+  color: #ffdf96;
+  border-color: #c29c57;
+  background: linear-gradient(180deg, #473922, #322819);
+  box-shadow: inset 0 -2px #bb924b;
+}
+#game .death-options button:hover {
+  border-color: #ffd77c;
+  color: #fff1cf;
+}
+
+/* Let the player compare the result before confirming, even on a narrow phone. */
+#game .fortune.settled .machine {
+  width: min(35%, 12em);
+  font-size: 0.96em;
+  margin: 0.15em 0 0.36em;
+  padding: 0.1em 0.24em;
+  border-width: 1px;
+}
+#game .fortune.settled .machine .lever,
+#game .fortune.settled .machine .bulbs {
+  display: none;
+}
+#game .fortune.settled .machine .reel {
+  aspect-ratio: 1.35;
+}
+#game .fortune.settled #roll-result ul.traits {
+  line-height: 1.25;
+}
+#game .fortune.settled .choice {
+  margin: 0.1em auto;
+  min-height: 2.68em;
+}
+#game .fortune.settled .choice span {
+  padding: 0.41em 1em;
+}
+#game #hud .tip {
+  text-wrap: balance;
+}
+#game #hud .use {
+  max-width: fit-content;
+}
+#game .panel.chart .fullmap svg {
+  height: min(53dvh, 39em);
+}
+#game .panel.chart {
+  padding-block: 1.3em;
+  gap: 0.59em;
+}
+#game .panel:has(.help) {
+  width: min(39em, 95vw);
+  padding-block: 1.45em;
+  gap: 0.58em;
+}
+#game .panel:has(.help) .help {
+  gap: 0.36em;
+}
+#game .panel.supply:has(.warps),
+#game .panel.forge:has(.warps) {
+  width: min(36em, 95vw);
+  gap: 0.55em;
+  padding-block: 1.25em;
+}
+#game .panel.supply:has(.warps) .warps,
+#game .panel.forge .warps {
+  grid-template-columns: repeat(auto-fit, minmax(13.1em, 1fr));
+  gap: 0.33em;
+}
+@media (min-aspect-ratio: 6/5) {
+  #game:not(.touch) #hud.duel .boss {
+    width: 37%;
+    left: 48.3%;
+    bottom: 3.43%;
+  }
+  #game:not(.touch) #hud .spell button {
+    min-width: 4.81em;
+    padding-inline: 0.63em;
+  }
+  #game:not(.touch) #hud .spell {
+    right: 1.65%;
+    gap: 0.37em;
+  }
+  #game #hud .tip {
+    max-width: 38vw;
+  }
+}
+@media (orientation: landscape) and (max-height: 570px) {
+  #game .fortune.settled {
+    padding: 0.64em 1.42em;
+    gap: 0.03em;
+  }
+  #game .fortune.settled .machine {
+    width: 8.6em;
+    font-size: 0.92em;
+    position: absolute;
+    left: 2.17em;
+    top: 1em;
+  }
+  #game .fortune.settled .machine .reel {
+    aspect-ratio: 1;
+  }
+  #game .fortune.settled #roll-result > strong {
+    display: block;
+    text-align: left;
+    margin: 0 0 0 9.6em;
+    padding: 0;
+    font-size: 1.05em;
+    line-height: 1.15;
+  }
+  #game .fortune.settled #roll-result ul.traits {
+    display: flex;
+    flex-wrap: wrap;
+    width: 78%;
+    min-height: 3.44em;
+    margin: 0.4em 0 0 22%;
+    font-size: 0.84em;
+    gap: 0.06em;
+  }
+  #game .settled .traits li {
+    padding: 0.1em 0.33em;
+    display: inline-flex;
+    gap: 0.29em;
+  }
+  #game .settled .traits li b {
+    min-width: 0;
+  }
+  #game .settled .comparison {
+    margin-block: 0.26em;
+    font-size: 0.96em;
+  }
+  #game .settled .compare-names {
+    padding-block: 0.17em;
+  }
+  #game .settled .stat-pair {
+    margin-top: 0.26em;
+  }
+  #game .panel:has(.settings),
+  #game .panel:has(.help) {
+    gap: 0.22em;
+    padding-block: 0.96em;
+  }
+  #game .panel:has(.help) .help {
+    gap: 0.1em;
+  }
+  #game .panel:has(.help) > .divider {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 6/5) {
+  #game.touch #hud .tip {
+    width: max-content;
+    max-width: 87%;
+    font-size: 0.94em;
+  }
+  #game.touch #hud .use {
+    font-size: 0.98em;
+    min-height: 3.34em;
+    padding: 0.56em 2.16em;
+  }
+  #game.touch #hud.duel .boss {
+    bottom: max(24.95%, 15.43em);
+  }
+  #game.touch #hud.duel .use {
+    bottom: max(31.6%, 19.92em);
+  }
+  #game.touch #hud .location {
+    top: max(10.1%, 6.88em);
+  }
+  #game.touch #hud .money span {
+    max-width: 9em;
+    overflow: hidden;
+  }
+  #game .panel.supply:has(.warps) .warps,
+  #game .panel.forge .warps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (orientation: portrait) and (max-height: 680px) {
+  #game .panel.workbench,
+  #game .panel.fortune.settled {
+    gap: 0.28em;
+    padding-block: 1em;
+  }
+  #game .workbench h2,
+  #game .fortune.settled h2 {
+    font-size: 1.2em;
+  }
+  #game .workbench > .divider,
+  #game .fortune.settled h2 {
+    display: none;
+  }
+  #game .stat-pair {
+    margin-top: 0.3em;
+    gap: 0.34em;
+  }
+  #game .arow,
+  #game .ascaling {
+    min-height: 1.36em;
+    font-size: 0.93em;
+  }
+  #game .fortune.settled .machine {
+    width: 7.25em;
+  }
+  #game .fortune.settled .comparison {
+    font-size: 0.88em;
+    margin-block: 0.3em;
+  }
+  #game .panel.workbench .smith-select .option {
+    min-height: 2em;
+  }
+  #game .panel .smith-price {
+    padding-block: 0.24em;
+  }
+  #game .panel:has(.help) {
+    gap: 0.26em;
+    padding-block: 1.2em;
+  }
+}
+@media (max-width: 358px) and (orientation: portrait) {
+  #game.touch #hud.duel .boss {
+    bottom: max(27%, 17.35em);
+  }
+  #game.touch #hud.duel .use {
+    bottom: max(34%, 22.44em);
+  }
+}
+@media (min-aspect-ratio: 6/5) and (max-height: 670px) {
+  #game .panel:has(.help) {
+    padding-block: 0.93em;
+    gap: 0.34em;
+  }
+  #game .panel:has(.help) > .divider {
+    display: none;
+  }
+  #game .panel.supply:has(.warps) {
+    padding-block: 1.12em;
+  }
+}
+
+#game .finger-aim {
+  position: absolute;
+  width: 19px;
+  height: 17px;
+  z-index: 4;
+  pointer-events: none;
+  background: #ffdf91;
+  clip-path: polygon(0 39%, 46% 39%, 27% 1%, 59% 1%, 100% 49%, 59% 99%, 27% 99%, 46% 60%, 0 60%);
+}
+#game .finger-aim[hidden] {
+  display: none;
+}
+#game.touch #hud .strike-keys button,
+#game.touch #hud .guard,
+#game.touch .joystick {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+@media (orientation: landscape) and (max-height: 545px) {
+  #game.touch #hud .strike-keys {
+    right: 12px;
+    bottom: calc(54px + 2.7vh);
+    gap: 6px;
+  }
+  #game.touch #hud .strike-keys button,
+  #game.touch #hud .guard {
+    min-width: 42px;
+    min-height: 42px;
+    font-size: clamp(11px, 2.9vh, 14px);
+    padding: 4px;
+  }
+  #game.touch #hud .strike-keys [data-do='light'] {
+    width: 48px;
+    height: 48px;
+    font-size: clamp(12px, 3.3vh, 15px);
+  }
+  #game.touch #hud .strike-keys [data-do='duel-lock'] {
+    bottom: 55px;
+    min-width: 47px;
+    min-height: 32px;
+    right: 0;
+  }
+  #game.touch #hud .guard {
+    right: 114px;
+    bottom: calc(57px + 2.7vh);
+  }
+  #game.touch #hud .spell button {
+    min-width: 61px;
+    min-height: 41px;
+    font-size: clamp(11px, 2.86vh, 14px);
+  }
+  #game.touch #hud .use {
+    min-height: 41px;
+    font-size: clamp(12px, 3.31vh, 15px);
+  }
+  #game.touch #hud .weapon {
+    min-height: 40px;
+  }
+}
+
+#game .ledger button.inspect-arms {
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 2.58em;
+  padding: 0.62em 1.2em;
+  justify-content: space-between;
+}
+#game .ledger button.inspect-arms::after {
+  content: '›';
+  font:
+    1.27em/1 Georgia,
+    serif;
+  color: #ffe6a2;
+}
+#game .ledger .inventory .bag-pouch {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55em;
+  flex-wrap: wrap;
+  font-size: 0.89em;
+  color: #e8cc94;
+  margin-bottom: 0.19em;
+}
+#game .bag-pouch span {
+  display: inline-flex;
+  gap: 0.42em;
+  align-items: center;
+  white-space: nowrap;
+}
+#game .bag-pouch span svg {
+  width: 1.08em;
+  height: 1.08em;
+}
+#game .bag-pouch span .token {
+  width: 1.52em;
+  height: 1.38em;
+}
+#game .ledger .inventory .stage-list span {
+  text-align: center;
+}
+@media (max-aspect-ratio: 6/5) {
+  #game .ledger .inventory section {
+    max-height: none;
+    overflow: visible;
+  }
+  #game .ledger .inventory {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+#game.touch.playing #stage .pin.finish.ready {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: pointer;
+}
+#game.touch.playing #stage .pin.finish.ready::before {
+  content: '';
+  position: absolute;
+  inset: -0.72em -0.5em;
+}

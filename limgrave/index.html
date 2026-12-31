@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN" data-limgrave style="background-color: #0e0c18">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
+    />
+    <meta name="theme-color" content="#0a0d20" />
+    <title>艾尔登法环 · 犬耳褪色者 | 封印之路 5.1 · 史东薇尔城</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body style="margin: 0; background: #080b1c">
+    <div
+      id="arrival"
+      role="status"
+      style="
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        display: grid;
+        place-items: center;
+        color: #edca88;
+        background: radial-gradient(ellipse at 50% 47%, #28202b, #0e0c18 66%);
+        text-align: center;
+      "
+    >
+      <div>
+        <svg
+          width="72"
+          height="80"
+          viewBox="0 0 72 80"
+          aria-hidden="true"
+          fill="none"
+          stroke="#e7ad5d"
+          stroke-width="2"
+        >
+          <circle cx="36" cy="40" r="24" stroke="#876140" stroke-width="1" />
+          <path d="M36 2v76M15 29l21 21 21-21M24 25l12-12 12 12-12 12zM27 68h18" />
+          <path fill="#ffe196" stroke="none" d="M36 38l5 11-5 9-5-9z" />
+        </svg>
+        <h1
+          style="
+            margin: 12px 0 26px;
+            font:
+              600 24px SimSun,
+              serif;
+            letter-spacing: 0.24em;
+            color: #fff0cc;
+          "
+        >
+          犬耳褪色者
+        </h1>
+        <div style="height: 2px; background: #44313a; width: min(280px, 70vw); margin: auto">
+          <div
+            id="arrival-track"
+            style="
+              width: 0;
+              height: 2px;
+              background: #ecc079;
+              box-shadow: 0 0 12px #f7ba45;
+              transition: width 0.15s;
+            "
+          ></div>
+        </div>
+        <div id="arrival-note" style="font-size: 14px; letter-spacing: 0.12em; margin-top: 16px">
+          正在载入角色与场景
+        </div>
+      </div>
+    </div>
+    <div id="game" inert>
+      <div id="art"></div>
+      <div id="dust"></div>
+      <div id="stage"></div>
+      <div id="hud" hidden></div>
+      <main id="menu"></main>
+      <aside id="tools"></aside>
+    </div>
+    <script type="module" src="/src/limgrave/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+.mail-viewer.zc-viewer::backdrop { background: transparent; }
+.mail-viewer .zc-close { z-index: 1; }
+.mail-viewer video { position: relative; }
+.mail-stage {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(68vw, 22rem, 55dvh);
+  height: fit-content;
+  will-change: transform;
+}
+.mail-stage .mail-lid, .mail-stage .mail-insert { will-change: transform; }
+.zc-story:has(.mail-viewer[open]) .letter-video-link { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .letter-video-link :is(.mail-lid, .mail-bow) { transition: transform .33s ease-out, translate .33s ease-out; }
+  .letter-tap { animation: tap-mail 3.8s 1.4s ease-in-out infinite; transition: opacity .2s; }
+  .letter-tap::before { animation: tap-flash 3.8s 1.4s ease-in-out infinite; }
+}
+@keyframes tap-mail {
+  0%, 30%, 100% { transform: translate(0,0); }
+  8%, 21% { transform: translate(-13%, -19%) scale(.93); }
+  15% { transform: translate(0,0); }
+}
+@keyframes tap-flash {
+  0%, 15%, 30%, 100% { transform: scale(.36); opacity: 0; }
+  8%, 21% { transform: scale(1); opacity: 1; }
+}

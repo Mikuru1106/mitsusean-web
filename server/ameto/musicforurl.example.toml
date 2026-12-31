@@ -1,0 +1,17 @@
+# Copy to .wrangler/ameto-music/wrangler.toml before use.
+name = "mitsusean-ameto-music"
+main = "../../node_modules/.ameto-musicforurl/worker.mjs"
+compatibility_date = "2026-09-25"
+workers_dev = false
+preview_urls = false
+
+[observability]
+enabled = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mitsusean-ameto-music"
+database_id = "REPLACE_WITH_DEDICATED_D1_ID"
+
+[triggers]
+crons = ["*/15 * * * *"]

@@ -1,0 +1,181 @@
+/* 首页留在原位，等黑幕完全盖住它再切换路由。 */
+html:has(.credits-curtain[open]) { overflow: hidden; }
+.credits-curtain[open] {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: #000;
+  touch-action: none;
+  animation: credits-darken .72s ease-in-out both;
+}
+.credits-curtain::backdrop { background: transparent; }
+@keyframes credits-darken { from { opacity: 0; } to { opacity: 1; } }
+
+html:has(.end-credits) {
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #000;
+}
+.end-credits {
+  --roll-duration: 19.3s;
+  --runtime: calc(var(--roll-duration) + 4.2s);
+  --gold: #e0b398;
+  --song: 'Songti SC', STSong, SimSun, serif;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  text-align: center;
+  color: #fff4e4;
+  font-family: 'Times New Roman', var(--song);
+  background: #000;
+}
+.end-credits[data-skipping="true"] { animation: credits-exit .28s ease-in-out both; }
+.credits-screen {
+  position: absolute;
+  inset: 0;
+  animation: credits-screen var(--runtime) ease-in-out both;
+}
+.credits-aperture, .credits-fin {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.credits-aperture {
+  mask-image: linear-gradient(transparent 4%, black 20% 91%, transparent);
+}
+.credits-roll {
+  animation: credits-rise var(--roll-duration) linear both;
+}
+.credits-roll header {
+  height: 25svh;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+}
+.credits-roll p {
+  color: var(--gold);
+  font: 500 clamp(10px, 1.38svh, 16px)/1.2 Georgia, serif;
+  letter-spacing: .42em;
+  padding-left: .42em;
+}
+.credits-roll h1 {
+  margin: 1.9svh 0 5.6svh;
+  font: 700 clamp(28px, min(6.1svh, 10vw), 76px)/1.2 var(--song);
+  letter-spacing: .28em;
+  padding-left: .28em;
+}
+.credits-roll h2, .credits-fin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.credits-roll h2 {
+  gap: 1em;
+  font: 400 clamp(13px, 2.12svh, 23px)/1.4 var(--song);
+  letter-spacing: .23em;
+}
+.credits-roll h2 span { font: .72em/1 Georgia, serif; letter-spacing: .19em; color: var(--gold); }
+.credits-roll h2::before, .credits-roll h2::after, .credits-fin::before, .credits-fin::after {
+  content: '';
+  width: min(15vw, 11svh);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e0b398aa);
+}
+.credits-roll h2::after, .credits-fin::after { scale: -1 1; }
+.credits-roll li {
+  height: 8.1svh;
+  font-size: clamp(21px, min(4.8svh, 8.6vw), 56px);
+  letter-spacing: .045em;
+  line-height: 1.15;
+}
+.credits-fin {
+  font: italic clamp(48px, 9svh, 102px)/1 'Times New Roman', serif;
+  gap: .5em;
+  /* 与滚动共用时长，最后一行完全离屏后才淡入。 */
+  animation: credits-fin 1.05s var(--roll-duration) ease-in-out backwards;
+}
+.credits-skip {
+  position: absolute;
+  bottom: max(env(safe-area-inset-bottom), 3.8svh);
+  right: 4vw;
+  display: flex;
+  gap: .4rem;
+  align-items: center;
+  justify-content: center;
+  padding: .7rem .85rem;
+  min-height: 44px;
+  color: #e1d1c5;
+  font: 400 .84rem/1 system-ui, sans-serif;
+  letter-spacing: .14em;
+}
+.credits-skip svg { font-size: 1.2em; }
+.credits-skip:is(:hover, :focus-visible) { color: #fff; }
+.credits-skip:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+.credits-skip::before, .credits-skip::after {
+  content: '';
+  position: absolute;
+  inset: auto .85rem .2rem;
+  height: 1px;
+  background: #e0b39855;
+}
+.credits-skip::after {
+  background: var(--gold);
+  transform-origin: left;
+  animation: credits-progress var(--runtime) linear both;
+}
+@keyframes credits-rise {
+  from { transform: translateY(100dvh); }
+  to { transform: translateY(-100%); }
+}
+@keyframes credits-fin { from { opacity: 0; } }
+@keyframes credits-screen {
+  0%, 100% { opacity: 0; }
+  3%, 95% { opacity: 1; }
+}
+@keyframes credits-exit { from { opacity: 1; } to { opacity: 0; } }
+@keyframes credits-progress { from { transform: scaleX(0); } }
+
+/* 片尾落到纯黑，00 从同一黑场渐显。直达关于页仍使用原启动动画。 */
+.zc-story[data-after-credits] .zc-prologue::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #000;
+  pointer-events: none;
+  opacity: 0;
+  animation: credits-exit 1.24s .06s ease-in-out backwards;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zc-story[data-after-credits] .zc-title {
+    animation: credits-title 1.1s .36s ease-out backwards;
+  }
+  .zc-story[data-after-credits] .zc-title h1 svg { animation: none; }
+  .zc-story[data-after-credits] .zc-title p { animation-delay: .74s; }
+  .zc-story[data-after-credits] .zc-prompt {
+    animation: credits-invite .68s 1.14s ease-out backwards;
+  }
+}
+@keyframes credits-title { from { opacity: 0; scale: 1.035; } }
+@keyframes credits-invite { from { opacity: 0; } }
+@media (max-height: 520px) {
+  .credits-roll h1 { margin-block: 1.2svh 2.2svh; }
+  .credits-roll header { height: max(25svh, 5.5rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .end-credits { --runtime: 11s; }
+  .zc-story[data-after-credits] .zc-prologue::after { animation-duration: .3s; }
+  .credits-aperture { display: grid; align-items: center; mask: none; }
+  .credits-roll, .credits-skip::after { animation: none; }
+  .credits-roll { padding-bottom: 7svh; }
+  .credits-roll header { height: 22svh; }
+  .credits-roll li { height: 7.3svh; }
+  .credits-fin { display: none; }
+}

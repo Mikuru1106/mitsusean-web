@@ -1,0 +1,445 @@
+/* Grace menus stay anchored to the edge so the seated figure remains visible. */
+#game .overlay:has(.covenant) {
+  place-items: center start;
+  background: linear-gradient(90deg, #08070ae8, #0c0910a8 32%, #0d0a0e28 64%, #0c091027);
+  backdrop-filter: none;
+  padding-left: clamp(16px, 4.7vw, 150px);
+}
+#game .panel.covenant {
+  --brass: #debc77;
+  display: flex;
+  align-items: stretch;
+  gap: 0.56em;
+  width: min(27em, 46vw);
+  padding: 1.22em 1.6em 1.1em;
+  max-height: 92dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: #ebdfc3;
+  background: linear-gradient(118deg, #191811f2, #141213ef 58%, #0b0b0bf0);
+  font: clamp(15px, min(1.39vw, 2.04vh), 24px) / 1.38 var(--type);
+  border: 1px solid #a48853a8;
+  outline: 1px solid #bd9a503d;
+  outline-offset: -5px;
+  box-shadow: 0 18px 90px #02020799;
+  clip-path: none;
+  text-shadow: 0 2px 4px #050408;
+}
+#game .panel.covenant > * {
+  flex-shrink: 0;
+}
+#game .covenant .cov-caption {
+  display: flex;
+  align-items: center;
+  gap: 0.64em;
+  color: var(--brass);
+  font-size: 0.84em;
+  letter-spacing: 0.08em;
+}
+#game .covenant .cov-caption strong {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  color: #fae9c3;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  font-size: 1.12em;
+}
+#game .panel.covenant h2 {
+  text-align: left;
+  line-height: 1.3;
+  font-size: 1.43em;
+  letter-spacing: 0.095em;
+  color: #fff3d5;
+  margin: 0;
+  font-family: SimSun, serif;
+}
+#game .panel.covenant .divider {
+  width: 100%;
+  height: 2px;
+  margin: 0.24em 0 0.44em;
+  background: linear-gradient(90deg, transparent, #c9a45e, #9f804f40);
+}
+#game .covenant .divider i {
+  display: none;
+}
+#game .gilt {
+  width: 1.64em;
+  height: 1.64em;
+  flex-shrink: 0;
+  color: #e1bc73;
+  filter: drop-shadow(0 0 5px #d18b2e55);
+}
+#game .cov-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.24em;
+}
+#game .panel.covenant .option,
+#game .panel .shrine-travel .option {
+  display: flex;
+  gap: 0.72em;
+  align-items: center;
+  text-align: left;
+  justify-content: flex-start;
+  margin: 0;
+  min-height: 2.88em;
+  width: 100%;
+  padding: 0.48em 0.64em;
+  color: #ebdfc3;
+  background: linear-gradient(90deg, #d8b56709, #d8b56704, transparent);
+  border: none;
+  border-block: 1px solid transparent;
+  box-shadow: none;
+  outline: none;
+  font-size: 1em;
+  font-weight: 400;
+  line-height: 1.38;
+  clip-path: none;
+  transition:
+    color 0.16s,
+    background-color 0.16s;
+}
+#game .panel.covenant .option .ico {
+  width: 1.38em;
+  height: 1.38em;
+  margin: 0 0.13em;
+}
+#game .panel.covenant .option:disabled {
+  opacity: 0.55;
+}
+#game .panel.covenant .option:is(.active, :hover, :focus-visible):not(:disabled),
+#game .shrine-travel .option:is(.active, :hover, :focus-visible):not(:disabled) {
+  background: linear-gradient(90deg, #d7bf805e, #9e89523d 68%, transparent);
+  border-color: #e6c07750;
+  color: #fff3c9;
+  transform: none;
+}
+#game .covenant .option span {
+  flex: 1;
+}
+#game .covenant .option small {
+  display: block;
+  font-size: 0.78em;
+  font-weight: 400;
+  color: #c5b596;
+  line-height: 1.4;
+}
+#game .covenant .option strong {
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+  margin-left: auto;
+  text-align: right;
+  font-size: 0.87em;
+  color: #dfc383;
+  white-space: nowrap;
+  font-weight: 400;
+}
+#game .covenant .option b,
+#game .shrine-travel b {
+  font-weight: 400;
+  letter-spacing: 0.045em;
+}
+#game .covenant footer {
+  position: static;
+  display: block;
+  width: 100%;
+  margin-top: 0.2em;
+  border-top: 1px solid #b3915044;
+}
+#game .panel.covenant p {
+  text-align: left;
+  color: #c4b699;
+  margin: 0.79em 0.36em;
+  line-height: 1.58;
+  font-size: 0.83em;
+}
+#game .panel.covenant .cov-exit {
+  min-height: 2.4em;
+  color: #e8d397;
+}
+#game .panel.covenant .cov-exit .ico {
+  width: 1em;
+  height: 1em;
+  transform: rotate(180deg);
+}
+#game .covenant .allot {
+  display: flex;
+  gap: 0.72em;
+  justify-content: space-evenly;
+  padding: 0.4em 0 0.68em;
+}
+#game .covenant .allot b {
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+  color: #ffa88a;
+}
+#game .covenant .allot b + b {
+  color: #a3cfef;
+}
+#game .covenant .relic-token {
+  width: 1.65em;
+  height: 1.65em;
+}
+#game .ledger .shrine-travel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  padding: 0;
+}
+#game .ledger .shrine-travel .option {
+  font-size: 0.79em;
+  gap: 0.38em;
+  padding: 0.4em 0.27em;
+  line-height: 1.3;
+  background-color: #caa8630d;
+}
+#game .ledger .shrine-travel small {
+  font-size: 0.94em;
+  color: #c6ad78;
+}
+#game .ledger .shrine-travel .gilt {
+  width: 1.22em;
+  height: 1.22em;
+}
+#game .ledger h4 {
+  margin: 0.63em 0;
+  text-align: center;
+  font-size: 0.96em;
+  font-weight: 400;
+  letter-spacing: 0.13em;
+  color: #dfc38b;
+}
+#game .ledger .sealed-travel {
+  color: #c49979;
+}
+#game .cov-effect {
+  position: absolute;
+  pointer-events: none;
+  left: 69.5%;
+  top: 22%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(90deg, transparent, #0c090ae3 16%, #16130cef 80%, transparent);
+  border-block: 1px solid #d6b87680;
+  color: #fee4a6;
+  width: min(41vw, 26em);
+  gap: 1em;
+  padding: 0.87em 0.71em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: clamp(15px, 1.55vw, 25px) / 1.55 var(--type);
+  animation: success-glow 2.45s ease both;
+  z-index: 10;
+}
+#game .cov-effect .ico,
+#game .cov-effect .gilt,
+#game .cov-effect .relic-token {
+  font-size: 1.76em;
+}
+#game .cov-effect b {
+  display: block;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+#game .cov-effect small {
+  color: #d3c3a4;
+  display: block;
+}
+#game .cov-effect > i {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 3px;
+  height: 3px;
+  box-shadow: 0 0 6px #ffc252;
+  background: #ffd772;
+  animation: work-spark 0.86s ease-out var(--lag) both;
+}
+#game .overlay:has(.smith-page) .cov-effect {
+  left: 50%;
+  top: 23%;
+}
+@keyframes success-glow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+    filter: brightness(1.8);
+  }
+  30%,
+  80% {
+    opacity: 1;
+    filter: brightness(1);
+  }
+}
+@keyframes work-spark {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--side) * var(--flight) * 2.65), calc(-1.68 * var(--hop)));
+  }
+}
+@media (max-aspect-ratio: 11/10), (max-width: 680px) {
+  #game .overlay:has(.covenant) {
+    padding: 0;
+    place-items: center;
+  }
+  #game .panel.covenant {
+    width: min(93vw, 27em);
+    padding: 1em 1.18em;
+  }
+  #game .cov-effect {
+    left: 50%;
+    top: 16%;
+    width: 89vw;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #game .overlay:has(.covenant) {
+    padding-left: 2vw;
+    place-items: center start;
+  }
+  #game .panel.covenant {
+    width: min(50vw, 29em);
+    font-size: 13px;
+    gap: 0.14em;
+    padding: 0.66em 1em;
+    max-height: 96dvh;
+  }
+  #game .panel.covenant .option {
+    padding: 0.3em 0.56em;
+    min-height: 2.16em;
+  }
+  #game .panel.covenant .cov-caption {
+    float: right;
+    font-size: 0.74em;
+  }
+  #game .panel.covenant p {
+    font-size: 0.87em;
+    margin: 0.34em;
+  }
+  #game .panel.covenant h2 {
+    font-size: 1.18em;
+  }
+  #game .panel.covenant .divider {
+    display: none;
+  }
+  #game .overlay:has(.covenant) .cov-effect {
+    left: 75%;
+    top: 19%;
+    width: 46vw;
+    font-size: clamp(12px, 3.36vh, 16px);
+    gap: 0.65em;
+    padding: 0.71em 1.13em;
+  }
+}
+#game .journey-result .lost-gold {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  color: #edcc86;
+  font-size: 1.04em;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+}
+#game .lost-gold small {
+  font-size: 0.78em;
+  color: #bea989;
+  letter-spacing: 0.04em;
+}
+#game .journey-facts,
+#game .journey-options {
+  display: contents;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #game .panel.journey-result {
+    display: grid;
+    grid-template-columns: 1.32fr 1fr;
+    gap: 0.54em 1.1em;
+    width: min(94vw, 54em);
+    font-size: clamp(12px, 3.48vh, 16px);
+    padding: 1.1em 1.48em;
+    max-height: 95dvh;
+  }
+  #game .journey-result h2,
+  #game .journey-result > .divider {
+    grid-column: 1/-1;
+    justify-self: center;
+  }
+  #game .journey-result h2 {
+    font-size: 1.51em;
+    line-height: 1.13;
+  }
+  #game .journey-result > .divider {
+    margin: 0.11em;
+  }
+  #game .journey-facts,
+  #game .journey-options {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.66em;
+  }
+  #game .journey-options {
+    border-left: 1px solid #a897585e;
+    padding-left: 0.72em;
+  }
+  #game .journey-options .choice {
+    width: 100%;
+    min-height: 3.21em;
+  }
+  #game .journey-options .choice span {
+    padding: 0.46em 0.5em;
+  }
+  #game .journey-facts p {
+    margin: 0;
+    line-height: 1.46;
+  }
+  #game .journey-facts .stats {
+    margin: 0;
+    font-size: 0.94em;
+  }
+  #game .journey-facts .medals {
+    margin: 0;
+    font-size: 0.88em;
+  }
+}
+/* The icon belongs to the label. Positioning it at a fixed percentage let
+   long Chinese destination names run underneath the icon. */
+#game .panel .choice > span {
+  padding: 0 1.18em;
+  line-height: 1.26;
+  letter-spacing: 0.085em;
+}
+#game .panel .choice > span > .ico {
+  position: static;
+  flex: none;
+  margin-right: 0.62em;
+}
+#game .journey-result .choice {
+  flex-shrink: 0;
+}
+#game .journey-result .choice strong {
+  font-weight: 400;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #game .journey-result .choice {
+    font-size: 1.04em;
+    min-height: 3.12em;
+  }
+  #game .journey-result .choice.active {
+    transform: scale(1.018);
+  }
+}

@@ -1,0 +1,300 @@
+@font-face {
+  font-family: 'Mitsusean Letter';
+  src: url('/fonts/letter/mitsusean-letter.woff2') format('woff2');
+  font-display: swap;
+}
+
+.about-page:has(.letter-desk) {
+  padding-top: var(--site-header-offset, 72px);
+}
+.letter-desk {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(2rem, 4.5svh, 3.6rem);
+}
+
+.letter-sheet {
+  scroll-margin-top: calc(var(--site-header-offset, 72px) + 2rem);
+  --sheet-width: min(84vw, 64rem, max(44rem, 120svh));
+  --rule: 1.72em;
+  --inset: 9%;
+  --top-space: 2.25em;
+  --pen: #513b4e;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 52% 48%;
+  width: var(--sheet-width);
+  margin: auto;
+  padding: var(--top-space) 0 1.72em;
+  color: #4c424e;
+  font: 400 clamp(17px, min(1.77vw, 2.47svh), 1.4rem)/1.72 'Mitsusean Letter', 'Kaiti SC', KaiTi, serif;
+  letter-spacing: .04em;
+}
+
+/* Keep the ruling on the same baseline as the handwriting at every size. */
+.letter-sheet::before, .letter-sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  pointer-events: none;
+}
+.letter-sheet::before {
+  z-index: -2;
+  background: repeating-linear-gradient(130deg, #e89492 0 .66em, #fff1da .66em 1.24em,
+    #9288a9 1.24em 1.9em, #fff1da 1.9em 2.48em);
+  transform: rotate(-2.35deg) translateY(.1em);
+  box-shadow: 0 1.1em 2.6em #0c071761, 0 .15em .3em #180e2738;
+}
+.letter-sheet::after {
+  z-index: -1;
+  background:
+    url('./assets/letter-grain.svg'),
+    linear-gradient(90deg, transparent calc(var(--inset) - 1em), #dd887952 0 calc(var(--inset) - 1em + 1px), transparent 0),
+    repeating-linear-gradient(transparent 0 calc(var(--rule) - 1px), #a38f9c35 0 var(--rule)) 0 calc(var(--top-space) - .18em),
+    linear-gradient(110deg, #fffaf2, #fffdf8 44%, #fff5e9);
+  box-shadow: 0 .18em .36em #50334b28, 0 .6em 1.1em #5e3c4614, inset 0 0 0 1px #81544119;
+}
+
+.letter-copy {
+  padding-left: calc(var(--sheet-width) * .09);
+}
+.letter-copy::before {
+  content: '';
+  position: absolute;
+  background: url('./assets/letter-grain.svg'), url('./assets/letter-tape.svg') center / auto 100%, #ee938f;
+  opacity: .84;
+  clip-path: polygon(0 0,100% 0,98.6% 14%,100% 31%,98% 49%,99.7% 63%,98% 84%,100% 100%,0 100%,2% 79%,0 65%,1.7% 48%,0 32%,2% 15%);
+  pointer-events: none;
+  width: 14%;
+  height: 1.66em;
+  left: -3.6%;
+  top: .52em;
+  rotate: -32deg;
+}
+.letter-copy h2 {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+  margin-bottom: .9em;
+  color: var(--pen);
+  font-size: 1.68em;
+  line-height: 1.14;
+  font-weight: 400;
+  letter-spacing: .045em;
+  -webkit-text-stroke: .018em;
+}
+.letter-copy h2::after, .letter-highlight::before {
+  content: '';
+  position: absolute;
+  inset: auto -.12em -.02em;
+  z-index: -1;
+  height: .31em;
+  background: #ffc4b7;
+  clip-path: polygon(0 19%, 13% 11%, 34% 15%, 73% 6%, 96% 0, 100% 13%, 99% 40%, 100% 68%, 96% 88%, 55% 78%, 14% 99%, 1% 93%, 2% 61%);
+  rotate: -.9deg;
+}
+.letter-highlight { position: relative; isolation: isolate; }
+.letter-highlight::before {
+  background: #ffe2ac;
+  height: .38em;
+}
+.letter-copy p + p { margin-top: var(--rule); }
+.letter-copy .letter-goodbye {
+  font-size: 1.22em;
+  line-height: 1.41;
+  margin-top: 1.41em;
+  color: #a54956;
+  -webkit-text-stroke: .02em;
+}
+.letter-signature {
+  display: flex;
+  align-items: center;
+  gap: .44em;
+  margin-top: .7em;
+  font: bold .58em/1.4 'Courier New', monospace;
+  color: #886476;
+  letter-spacing: .14em;
+}
+.letter-signature span { font: 2.15em/1 'Mitsusean Letter', serif; color: #d76c7b; rotate: -12deg; }
+
+.letter-flight {
+  position: absolute;
+  overflow: visible;
+  left: calc(9% + 16.9em);
+  top: 7%;
+  width: min(13%, 6.6em);
+  color: #927d9c;
+  pointer-events: none;
+  rotate: -9deg;
+}
+.letter-souvenir {
+  position: relative;
+  container-type: inline-size;
+}
+.letter-souvenir::before, .letter-portrait {
+  position: absolute;
+  inset: -4% 4% 28% -2%;
+  pointer-events: none;
+}
+/* Keep the paper wash behind the portrait's blending layer. */
+.letter-souvenir::before {
+  content: '';
+  background: radial-gradient(ellipse closest-side, #fff9ef 12%, #fff9eff5 56%, transparent 100%);
+}
+.letter-portrait { mix-blend-mode: multiply; }
+.letter-portrait::before {
+  content: '';
+  position: absolute;
+  inset: -4%;
+  background: url('./assets/letter-wash.svg') center / contain no-repeat;
+  mask-image: radial-gradient(ellipse closest-side, #0002 12%, #0004 42%, #000 78%);
+}
+.letter-sketch, .letter-autograph {
+  position: absolute;
+  mix-blend-mode: multiply;
+}
+.letter-sketch {
+  left: 15%;
+  top: 1%;
+  width: 70%;
+  height: 96%;
+  object-fit: contain;
+  rotate: 3deg;
+}
+.letter-autograph {
+  width: 24%;
+  right: 1%;
+  bottom: 4%;
+  color: #583b54;
+  rotate: -8deg;
+}
+
+.letter-postmark {
+  position: absolute;
+  width: 40%;
+  right: 9%;
+  bottom: -2.5%;
+  color: #87668c;
+  mix-blend-mode: multiply;
+  opacity: .81;
+  rotate: -13deg;
+}
+.letter-video-link {
+  position: absolute;
+  width: 33%;
+  left: 9%;
+  bottom: 2%;
+  rotate: -6deg;
+  color: #a54956;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.letter-souvenir:has(button) .letter-postmark { opacity: .65; }
+
+.letter-postscript {
+  position: absolute;
+  left: 4.5%;
+  bottom: 3%;
+  display: grid;
+  justify-items: start;
+  gap: .33em;
+  min-height: 44px;
+  color: var(--pen);
+  font: inherit;
+  font-size: min(4.5cqw, 1.08em);
+  line-height: 1.35;
+  letter-spacing: .035em;
+  white-space: nowrap;
+  cursor: pointer;
+  rotate: -3deg;
+}
+.postscript-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .48em;
+  padding: .4em .93em .43em .82em;
+  background: url('./assets/letter-grain.svg'), #ac4555;
+  color: #fffaf1;
+  font-size: max(14px, .91em);
+  letter-spacing: .065em;
+  -webkit-text-stroke: .015em;
+  clip-path: polygon(1% 6%, 28% 3%, 65% 4%, 97% 0, 100% 4%, 99% 20%, 100% 55%, 99% 70%, 100% 94%, 97% 97%, 58% 96%, 20% 99%, 0 96%, 1% 67%, 0 38%);
+}
+.postscript-action svg { width: 1em; height: 1em; }
+.letter-postscript:is(:hover, :focus-visible) .postscript-action { background-color: #8e3147; }
+.letter-postscript:active .postscript-action { background-color: #77273b; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .postscript-action { transition: background-color .2s, transform .2s; }
+  .letter-postscript:is(:hover, :focus-visible) .postscript-action { transform: translateY(-2px) scale(1.04); }
+  .letter-postscript:active .postscript-action { transform: scale(.98); }
+  .letter-video-link { transition: rotate .3s, translate .3s; }
+  .letter-video-link:is(:hover, :focus-visible) { rotate: -4deg; translate: 0 -5%; }
+}
+
+.letter-footer {
+  background: #f8f7ff;
+  color: #62557f;
+  border-top: 1px solid #ded9f1;
+  padding: 1rem 0 calc(1rem + env(safe-area-inset-bottom));
+}
+.letter-footer > div, .letter-footer nav, .letter-footer a {
+  display: flex;
+  align-items: center;
+}
+.letter-footer > div {
+  width: min(84vw, 64rem);
+  margin: auto;
+  justify-content: space-between;
+}
+.letter-footer p { font: italic 1.02rem/1.3 Georgia, serif; }
+.letter-footer p span { font: 1.32rem/1 'Mitsusean Letter', serif; color: #cf5e91; }
+.letter-footer small {
+  display: block;
+  font: .73rem/1.45 system-ui, sans-serif;
+  margin-top: .38rem;
+  letter-spacing: .15em;
+}
+.letter-footer nav { flex-wrap: wrap; justify-content: center; gap: 0 clamp(1.1rem, 2.6vw, 2.5rem); }
+.letter-footer a { min-height: 44px; gap: .38rem; font-size: .85rem; font-weight: 600; }
+.letter-footer a:hover { color: #7945bf; }
+.letter-footer svg { font-size: 1.08rem; }
+
+@media (min-width: 731px) and (max-height: 780px) {
+  .letter-sheet { --top-space: 2em; padding-bottom: 1.38em; }
+}
+@media (max-width: 850px) {
+  .letter-sheet { --sheet-width: 88vw; --inset: 8%; }
+  .letter-copy { padding-left: 13%; }
+  .letter-flight { width: 11%; left: calc(7% + 16.7em); }
+  .letter-postmark { right: 8%; bottom: 0; }
+}
+@media (max-width: 730px) {
+  .letter-footer > div { flex-direction: column; text-align: center; gap: .6rem; width: 92%; }
+  .letter-footer p { font-size: .94rem; }
+  .letter-footer nav { column-gap: clamp(.6rem, 4vw, 1.5rem); }
+  .letter-footer a { font-size: .78rem; gap: .2rem; }
+  .letter-desk { padding-block: 1.35rem 1.5rem; }
+  .letter-sheet {
+    --sheet-width: min(88vw, 29rem);
+    --top-space: 2.2em;
+    --inset: 0px;
+    grid-template-columns: 1fr;
+    font-size: clamp(15px, 4.18vw, 19px);
+    padding-bottom: 1.15em;
+  }
+  .letter-sheet::before { transform: rotate(-2deg); }
+  .letter-copy { padding: 0 4% 0 8.5%; }
+  .letter-copy h2 { font-size: 1.49em; margin-bottom: 1.17em; }
+  .letter-copy::before { width: 26%; top: .18em; left: -4.8%; height: 1.34em; }
+  .letter-flight { grid-area: 1 / 1 / 2 / 2; inset: auto 9% 1.45em auto; width: 23%; }
+  .letter-souvenir { margin-top: .9em; aspect-ratio: 1.36; }
+  .letter-souvenir::before, .letter-portrait { inset: -2% 5% 25%; }
+  .letter-autograph { bottom: 12%; }
+  .letter-video-link { width: 30%; left: 9%; bottom: 2%; }
+  .letter-postscript { left: 6%; bottom: 1%; font-size: min(4.75cqw, 1.04em); }
+  .letter-postmark { width: 35%; right: 7%; bottom: -1%; }
+}

@@ -1,0 +1,90 @@
+.section-heading {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+.section-heading h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  white-space: nowrap;
+  color: var(--fan-ink);
+  font: 400 min(9.3vw, clamp(2.6rem, 4.15vw, 4.25rem))/1.08 'ZCOOL QingKe HuangYou', system-ui, sans-serif;
+  letter-spacing: .05em;
+  text-shadow: 0 2px white;
+}
+
+.section-heading h2 span {
+  position: relative;
+  color: #8970cc;
+}
+
+.section-heading h2 svg {
+  position: absolute;
+  inset: 89% auto auto 0;
+  width: 96%;
+  stroke: #f3afcf;
+  stroke-width: 3.5;
+}
+
+.section-heading h2::before, .section-heading h2::after {
+  content: '';
+  flex: none;
+  width: .54em;
+  aspect-ratio: 1;
+  background: #bca9ed;
+  clip-path: polygon(50% 0, 62% 37%, 100% 50%, 62% 63%, 50% 100%, 38% 63%, 0 50%, 38% 37%);
+  margin: .13em .47em 0;
+}
+.section-heading h2::after { background: #f4b6d4; translate: 0 -.2em; }
+
+.section-heading p {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(.6rem, 2vw, 1rem);
+  margin: clamp(.75rem, 1.15vw, 1rem) auto 0;
+  font: 700 clamp(.56rem, .86vw, .69rem)/1.35 Arial, sans-serif;
+  letter-spacing: .31em;
+  text-transform: uppercase;
+  color: var(--fan-muted);
+}
+.section-heading p::before, .section-heading p::after {
+  content: '';
+  width: clamp(1.1rem, 5vw, 2.3rem);
+  height: 1px;
+  background: #c6b9e3;
+}
+
+@media (max-width: 600px) {
+  .section-heading h2::before, .section-heading h2::after { margin-inline: .36em; }
+  .section-heading p { letter-spacing: .22em; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .section-heading { view-timeline: --heading; }
+    .section-heading h2, .section-heading p {
+      animation: heading-rise ease-out both;
+      animation-timeline: --heading;
+      animation-range: entry 0% entry 85%;
+    }
+    .section-heading p { animation-range: entry 25% entry 100%; }
+    .section-heading path {
+      stroke-dasharray: 1;
+      animation: heading-underline ease-out both;
+      animation-timeline: --heading;
+      animation-range: entry 35% entry 100%;
+    }
+  }
+}
+@keyframes heading-rise {
+  from { opacity: .2; translate: 0 20px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes heading-underline {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}

@@ -1,0 +1,1069 @@
+/* A brass rule joins the three resource bars. The pale strip trails the
+   instantaneous value so a blow or a blocked attack remains readable. */
+#game #hud {
+  --bronze: #ad8753;
+  --bar-dark: #120f16;
+  --line: #c8aa73;
+  --trim: 0 0 0 1px #100d14, 0 0.13em 0.24em #100b13bb;
+  font-size: clamp(13px, min(1.34vw, 2.38vh), 29px);
+  color: #f5e8c9;
+}
+#hud .life {
+  gap: 0;
+  top: 1.3em;
+  left: 1.39em;
+  align-items: flex-start;
+  isolation: isolate;
+}
+#hud .avatar {
+  position: relative;
+  z-index: 1;
+  width: 3.68em;
+  height: 3.68em;
+  background: radial-gradient(ellipse at 50% 65%, #b2956d, #524035 59%, #251c1c 86%);
+  border: 1px solid #e7c58a;
+  box-shadow:
+    0 0 0 0.1em #32251e,
+    0 0 0 0.15em #9a7850,
+    0 0 0 0.22em #120f14,
+    0 0.28em 0.45em #0b0a0ee0;
+}
+#hud .avatar img {
+  width: 342%;
+  margin-left: -11%;
+  margin-top: -2%;
+}
+#hud .vitals {
+  position: relative;
+  padding-top: 0.2em;
+}
+#hud .hp,
+#hud .gauge {
+  background: #19141b;
+  position: relative;
+  border: 1px solid #91704a;
+  border-left: none;
+  box-shadow: var(--trim);
+  border-radius: 0;
+  margin: 0 0 0.217em;
+  gap: 0;
+  height: 0.57em;
+  filter: none;
+  z-index: 0;
+}
+#hud .hp {
+  width: calc(1.57em * var(--segments));
+  height: 0.64em;
+}
+#hud .hp i {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  filter: none;
+  opacity: 1;
+  background: #d2a95e;
+  transition: background 0.28s 0.14s;
+  box-shadow: inset 0 1px #f5d18d50;
+}
+#hud .hp i + i {
+  border-left: 1px solid #5e2528;
+}
+#hud .hp i:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#d97352, #a72220 29%, #c12d29 71%, #62181c);
+}
+#hud .hp i.empty {
+  opacity: 1;
+  background: #2d1c22;
+}
+#hud .hp i.empty:before {
+  display: none;
+}
+#hud .gauge.green {
+  width: 9.47em;
+}
+#hud .gauge.blue {
+  width: 8.08em;
+}
+#hud .gauge.green:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: #c39151;
+  width: var(--current, 100%);
+  transition: width 0.35s ease;
+}
+#hud .gauge > i {
+  position: relative;
+  display: block;
+}
+#hud .gauge.green i {
+  background: linear-gradient(#a6bf71, #618648 34%, #739747 80%, #354928);
+}
+#hud .gauge.blue i {
+  background: linear-gradient(#81b8d3, #316887 33%, #488cae 77%, #283e59);
+}
+#hud .gauge:after,
+#hud .hp:after {
+  content: '';
+  position: absolute;
+  right: -0.18em;
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+  width: 0.32em;
+  height: 0.32em;
+  background: #c8a35d;
+  border: 1px solid #483621;
+  box-shadow: 0 0 1px #000;
+}
+#hud .gauge.green i:after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  left: 2.21em;
+  top: 0;
+  height: 100%;
+  width: 1px;
+  background: #f1d5a8b0;
+}
+#hud.exhausted .gauge.green i {
+  background: #c2793e;
+}
+#hud.winded .gauge.green,
+#hud.critical .hp {
+  border-color: #e5a367;
+  box-shadow:
+    0 0 0.6em #ac2518a1,
+    var(--trim);
+}
+#hud .money {
+  display: flex;
+  gap: 0.45em;
+  align-items: center;
+  width: max-content;
+  min-width: 5.2em;
+  font-size: 0.818em;
+  margin-top: 0.47em;
+  margin-left: 0.45em;
+  color: #fff2cb;
+  background: linear-gradient(90deg, #120e13d9 64%, transparent);
+  padding: 0.22em 0.98em 0.22em 0.38em;
+  text-shadow: 1px 2px 2px #21171f;
+}
+#hud .money b {
+  margin-left: 0.73em;
+}
+#hud .money .ico,
+#hud .location b .ico,
+#hud .spell .ico,
+#hud .weapon .ico,
+#hud .journey-actions .ico {
+  filter: sepia(0.79) saturate(1.18) brightness(1.12);
+}
+#hud .potion {
+  top: 6.58em;
+  left: 1.56em;
+  gap: 0.41em;
+  font-size: 0.838em;
+}
+#hud .potion button,
+#hud .nail,
+#hud .weapon,
+#hud .spell button,
+#hud .guard,
+#hud .strike-keys button,
+#hud .journey-actions button,
+#game #tools .round,
+#hud .atlas {
+  background: linear-gradient(140deg, #2a2521ee, #131115ec 80%);
+  border: 1px solid #b0935b92;
+  box-shadow:
+    inset 0 1px #dcbc895e,
+    inset 0 -2px #100b14cc,
+    0 0 0 1px #180f12c3,
+    0 0.19em 0.46em #0e091080;
+  color: #f5e6c4;
+}
+#hud .potion button {
+  min-width: 4.15em;
+  min-height: 2.22em;
+  padding: 0.24em 0.51em;
+  background: linear-gradient(120deg, #301717ef, #1e151ae8);
+}
+#hud .potion button + button {
+  min-width: 3.02em;
+  background: linear-gradient(120deg, #192630ef, #13131ce8);
+  opacity: 0.91;
+}
+#hud .potion button:has(svg path[fill='#225db4']) {
+  background: linear-gradient(120deg, #192630ef, #13131ce8);
+}
+#hud .potion button:has(svg path[fill='#af1c42']) {
+  background: linear-gradient(120deg, #301717ef, #1e151ae8);
+}
+#hud .potion .phial {
+  height: 1.59em;
+  width: 1.34em;
+}
+#hud .location {
+  top: 1.31em;
+  font-size: 1em;
+  letter-spacing: 0.129em;
+  padding: 0.46em 2.58em;
+  background: linear-gradient(90deg, transparent, #191519de 16%, #101017e5 50%, #191519de 84%, transparent);
+}
+#hud .location:before,
+#hud .location:after {
+  background: linear-gradient(90deg, transparent, #9c7849 27%, #d1b174, #9c7849 73%, transparent);
+}
+#hud .location small {
+  font-size: 0.79em;
+  color: #ccb17e;
+}
+#hud .atlas {
+  background: radial-gradient(ellipse at center, #332b24de, #0d0c11ee);
+  border-color: #9f865d88;
+}
+#hud .journey-actions {
+  top: 6.78em;
+  width: 8.1em;
+  right: 4.84em;
+}
+#hud .journey-actions button {
+  font-size: 0.821em;
+  min-height: 2.32em;
+}
+#hud .strike-keys {
+  display: none;
+}
+#hud .weapon {
+  min-width: 13.62em;
+  left: 1.42em;
+  bottom: 1.57em;
+  padding: 0.66em 0.81em;
+  gap: 0.53em;
+}
+#hud .weapon > div > div {
+  height: 0.22em;
+  border-radius: 0;
+  background: #33282b;
+  box-shadow: 0 1px #141016;
+}
+#hud .weapon span {
+  background: linear-gradient(90deg, #946938, #e7cb89);
+}
+#hud .weapon span.hot {
+  background: #ec9261;
+}
+#hud .weapon kbd,
+#hud kbd {
+  border: 1px solid #978667aa;
+  border-radius: 0.15em;
+  box-shadow: 0 1px #0d0a11;
+  color: #f0d9af;
+  background: #2c2623aa;
+}
+#hud .spell {
+  gap: 0.5em;
+  bottom: 1.41em;
+  right: 1.42em;
+}
+#hud .spell button {
+  min-height: 3.1em;
+  min-width: 5.35em;
+  padding: 0.48em 0.74em;
+  font-size: 0.9em;
+}
+#hud .spell button.waiting {
+  filter: saturate(0.33);
+  color: #ad9e8d;
+}
+#hud .tip,
+#hud .use {
+  font-size: 0.897em;
+  letter-spacing: 0.03em;
+  bottom: 4.44%;
+  max-width: 46%;
+}
+#hud .use {
+  justify-content: center;
+  color: #f6e5be;
+  border-image: linear-gradient(90deg, transparent, #ae8a55, #e6cc91, #ae8a55, transparent) 1;
+  border-width: 1px 0;
+  min-width: 13.44em;
+  padding: 0.62em 2.72em;
+  background: linear-gradient(90deg, transparent, #151219ea 16%, #201a1df2 50%, #151219ea 84%, transparent);
+  box-shadow: none;
+  text-shadow: 1px 1px #110d13;
+}
+#hud .notice {
+  top: 4.4em;
+  max-width: 57vw;
+  line-height: 1.4;
+  white-space: normal;
+  color: #f3dbb4;
+  font-size: 0.86em;
+  background: linear-gradient(90deg, transparent, #271719db 24%, #271719de 77%, transparent);
+}
+#hud .journey-flash {
+  font-size: 0.832em;
+  color: #ffdb9c;
+  letter-spacing: 0.12em;
+  pointer-events: none;
+  text-shadow:
+    1px 1px 0 #2b120f,
+    0 0 0.27em #362015;
+}
+#hud .boss {
+  width: min(46vw, 45em);
+  left: 50%;
+  bottom: 3.46%;
+  gap: 0.26em;
+  padding: 0.85em 0.17em 0.36em;
+  background: linear-gradient(0deg, #0e0a0e65, transparent);
+  align-items: flex-start;
+}
+#hud .boss b {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-inline: 0.35em;
+  font: 400 1.025em var(--type);
+  color: #fff0d0;
+  letter-spacing: 0.095em;
+  text-shadow:
+    0 1px 1px #130c0c,
+    0 2px 4px #000,
+    0 1px 8px #000;
+}
+#hud .boss b small {
+  font-size: 0.729em;
+  color: #e3c78e;
+  line-height: 1.45;
+}
+#hud .boss > div.boss-life {
+  position: relative;
+  height: 0.66em;
+  background: #221418;
+  overflow: visible;
+  border: 1px solid #9e814c;
+  box-shadow: var(--trim);
+}
+#hud .boss .boss-life:before {
+  position: absolute;
+  content: '';
+  inset: 0 auto 0 0;
+  background: #c9a865;
+  width: var(--life);
+  transition: width 0.4s 0.19s;
+}
+#hud .boss .boss-life:after {
+  content: '';
+  position: absolute;
+  right: -0.133em;
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+  width: 0.45em;
+  height: 0.45em;
+  background: #d6b076;
+  border: 1px solid #554125;
+}
+#hud .boss div.boss-life span:not(.ward) {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--life);
+  background: linear-gradient(#cf6e4e, #a32121 34%, #ac2c24 66%, #62181c);
+}
+#hud .boss .poise {
+  height: 0.199em;
+  background: #180f15;
+  margin: 0.067em auto 0;
+}
+#hud .boss .poise span {
+  background: #c39757;
+  width: var(--poise);
+}
+#hud .boss.open .poise span {
+  background: #ffe0a3;
+  box-shadow: 0 0 0.46em #ffce7f;
+}
+#hud.duel .use {
+  bottom: 13.7%;
+  border-color: #eecf98;
+  color: #ffe3a2;
+}
+#hud.duel .notice {
+  top: 4.53em;
+}
+#hud.fallen:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent, #38090669 52%, #13060bd4 96%);
+}
+#hud.ritual .boss .boss-life span:not(.ward) {
+  background: linear-gradient(0deg, #7c512e, #e1b56b, #7f571b);
+}
+#game:has(#hud.ritual) #stage:after {
+  background:
+    linear-gradient(#09080af9 5%, transparent 15%, transparent 78%, #0c090be8 94%),
+    radial-gradient(ellipse 80% 75% at 57% 43%, transparent 32%, #2e120e48 58%, #230d07c9);
+}
+#game:has(#hud.ritual) #stage:before {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+  border-block: 5vh solid #0d090d;
+  animation: film-in 0.42s ease;
+}
+@keyframes film-in {
+  from {
+    border-width: 0;
+  }
+}
+#hud.ritual .life,
+#hud.ritual .potion,
+#hud.ritual .atlas,
+#hud.ritual .weapon,
+#hud.ritual .spell,
+#hud.ritual .location {
+  visibility: hidden;
+}
+#hud.ritual .boss {
+  bottom: 6.42%;
+}
+#hud.ritual .boss b small {
+  font-size: 0.9em;
+}
+#hud.ritual .notice {
+  display: none;
+}
+#hud.close-shot .life,
+#hud.close-shot .weapon,
+#hud.close-shot .notice,
+#hud.close-shot .strike-keys {
+  display: none;
+}
+#hud.close-shot .journey-actions {
+  top: auto;
+  left: 50%;
+  right: auto;
+  bottom: 4.4%;
+  transform: translateX(-50%);
+  width: max-content;
+  display: grid;
+  grid-template-columns: repeat(5, 4.8em) repeat(4, 6.35em) auto 7em;
+  gap: 0.345em;
+  max-width: 96vw;
+}
+#hud.close-shot .journey-actions button {
+  padding: 0.56em 0.4em;
+  letter-spacing: 0.03em;
+  justify-content: center;
+}
+#hud.close-shot .journey-actions [data-do='zoom'] {
+  grid-column: -2;
+  color: #ffe2a6;
+  border-color: #b79351;
+}
+#hud.close-shot .journey-actions [data-do='look-study'] {
+  color: #efcb8c;
+}
+#hud.close-shot .journey-actions button:active,
+#hud.close-shot .journey-actions button:hover {
+  color: #fff1cf;
+  background: #564025;
+}
+
+#game.touch #hud .strike-keys {
+  position: absolute;
+  right: 1.27em;
+  bottom: 6.56em;
+  display: flex;
+  gap: 0.46em;
+  align-items: center;
+  flex-direction: row-reverse;
+}
+#game.touch #hud .strike-keys button,
+#game.touch #hud .guard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.84em;
+  min-height: 3.84em;
+  padding: 0.46em;
+  font-size: 0.94em;
+  border-radius: 50%;
+  background: #141017cf;
+  pointer-events: auto;
+}
+#game.touch #hud .strike-keys [data-do='light'] {
+  font-size: 1.06em;
+  border-color: #d7b268;
+}
+#game.touch #hud .strike-keys [data-do='duel-lock'] {
+  border-radius: 1.31em;
+  min-height: 2.53em;
+  position: absolute;
+  right: 0.1em;
+  bottom: 5.16em;
+}
+#game.touch #hud.pinned .strike-keys [data-do='duel-lock'] {
+  background: #654627;
+}
+#game.touch #hud .guard {
+  right: 10.97em;
+  bottom: 6.72em;
+}
+#game.touch #hud .guard .ico {
+  display: none;
+}
+#game.touch #hud.close-shot .strike-keys,
+#game.touch #hud.close-shot .guard {
+  display: none;
+}
+#game.touch #hud .spell button {
+  font-size: 0.96em;
+  border-radius: 2.4em;
+  min-height: 4.13em;
+}
+#game.touch #hud.duel .boss {
+  width: 44%;
+  left: 50.5%;
+  bottom: 2.7%;
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 570px) {
+  #game #hud {
+    font-size: clamp(9px, 2.55vh, 13px);
+  }
+  #game.touch #hud .guard {
+    right: 10.27em;
+    bottom: 6.4em;
+  }
+  #hud .life {
+    top: 0.9em;
+  }
+  #hud .potion {
+    top: 6em;
+  }
+  #hud .journey-actions {
+    top: 6.67em;
+  }
+  #hud .weapon {
+    min-width: 11.87em;
+    font-size: 0.87em;
+  }
+}
+@media (max-aspect-ratio: 6/5) {
+  #game #hud {
+    font-size: clamp(12px, 3.23vw, 21px);
+  }
+  #hud .life {
+    left: 1em;
+    top: 0.97em;
+    font-size: 0.849em;
+  }
+  #hud .avatar {
+    height: 3.41em;
+    width: 3.41em;
+  }
+  #hud .hp {
+    max-width: 31vw;
+  }
+  #hud .gauge.green {
+    width: 8em;
+  }
+  #hud .gauge.blue {
+    width: 7em;
+  }
+  #hud .location {
+    font-size: 1.012em;
+    top: 10.85%;
+    padding: 0.34em 1.17em;
+  }
+  #hud .notice,
+  #hud.duel .notice {
+    top: 15.56%;
+    width: max-content;
+    max-width: 89vw;
+    padding: 0.3em 1.1em;
+  }
+  #hud .potion {
+    left: 1.09em;
+    top: 5.09em;
+    font-size: 0.89em;
+  }
+  #hud .potion button {
+    min-height: 2.4em;
+  }
+  #hud .journey-actions {
+    top: 19.35%;
+    right: 1.28em;
+    width: 7.33em;
+  }
+  #hud .weapon {
+    bottom: 3.1%;
+    left: 3.3%;
+    min-width: 0;
+    font-size: 0.897em;
+    padding: 0.6em;
+  }
+  #hud .spell {
+    bottom: 2.76%;
+    right: 3.7%;
+    gap: 0.336em;
+  }
+  #hud .spell button {
+    font-size: 0.859em;
+    min-width: 4.31em;
+    min-height: 4.41em;
+  }
+  #hud .use,
+  #hud.duel .use,
+  #hud .tip,
+  #game.touch .tip {
+    left: 50%;
+    bottom: 24.47%;
+    font-size: 0.928em;
+    max-width: 83vw;
+    white-space: normal;
+  }
+  #hud .tip,
+  #game.touch .tip {
+    line-height: 1.48;
+  }
+  #hud .boss,
+  #game.touch #hud.duel .boss {
+    bottom: 19%;
+    left: 50%;
+    width: 75%;
+    gap: 0.19em;
+  }
+  #hud .boss b {
+    font-size: 1em;
+  }
+  #hud .boss b small {
+    font-size: 0.75em;
+  }
+  #hud.ritual .boss,
+  #game.touch #hud.ritual.duel .boss {
+    bottom: 21%;
+  }
+  #hud.close-shot .journey-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    bottom: 4.3%;
+    width: 93%;
+  }
+  #hud.close-shot .journey-actions button {
+    font-size: 0.912em;
+    padding: 0.55em 0.81em;
+  }
+  #game.touch #hud .guard {
+    bottom: 8.27em;
+    right: 10.1em;
+  }
+  #game.touch #hud .strike-keys {
+    bottom: 7.64em;
+  }
+  #game.touch #hud .strike-keys [data-do='duel-lock'] {
+    right: 0.12em;
+    bottom: 4.94em;
+  }
+  #game.touch.playing .joystick {
+    left: 5%;
+    bottom: 11%;
+  }
+  #game.touch #hud.duel .boss {
+    bottom: 24.67%;
+  }
+  #game.touch #hud .tip,
+  #game.touch #hud .use,
+  #game.touch #hud.duel .use {
+    bottom: 30.62%;
+  }
+}
+@media (min-aspect-ratio: 6/5) and (max-aspect-ratio: 8/5) {
+  #hud.close-shot .journey-actions {
+    font-size: 0.9em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hud .boss .boss-life:before,
+  #hud .hp i,
+  #hud .gauge.green:before {
+    transition: none;
+  }
+  #game:has(#hud.ritual) #stage:before {
+    animation: none;
+  }
+}
+
+#game #hud.close-shot .journey-actions {
+  display: flex;
+  justify-content: center;
+  max-width: 96vw;
+}
+#game #hud.close-shot .journey-actions button {
+  min-width: 4.45em;
+  padding: 0.61em 0.91em;
+  flex-shrink: 0;
+}
+#game #hud.close-shot .journey-actions [data-do='look-detail'] {
+  color: #ffe3a1;
+  background-color: #5a4428;
+}
+#game #hud.close-shot .journey-actions [data-do='look-next'] {
+  min-width: 4.7em;
+}
+#game #hud.close-shot .journey-actions .selected {
+  box-shadow: inset 0 -2px #d1a258;
+  background: #60401fa8;
+  color: #fada97;
+}
+#game #hud.close-shot .journey-actions.actions button {
+  min-width: 5.5em;
+}
+#game #hud .motion-readout {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: calc(4.4% + 3.63em);
+  transform: translateX(-50%);
+  padding: 0.46em 1.78em;
+  font-size: 1em;
+  background: linear-gradient(90deg, transparent, #110d13eb 12%, #110d13eb 88%, transparent);
+  text-align: center;
+  color: #ebdeb9;
+  letter-spacing: 0.055em;
+  white-space: nowrap;
+  min-width: 15em;
+  pointer-events: none;
+}
+#game #hud .motion-readout:after {
+  content: '';
+  height: 2px;
+  display: block;
+  margin: 0.3em auto 0;
+  background: linear-gradient(90deg, #bf995a var(--cursor), #564022 var(--cursor));
+}
+#game #hud.close-shot .motion-readout.on {
+  display: block;
+}
+@media (max-aspect-ratio: 6/5), (max-width: 940px) {
+  #game #hud.close-shot .journey-actions {
+    flex-wrap: wrap;
+    gap: 0.4em;
+  }
+  #game #hud.close-shot .journey-actions button,
+  #game #hud.close-shot .journey-actions.actions button {
+    min-width: 3.95em;
+    padding: 0.58em 0.66em;
+    font-size: 0.917em;
+  }
+  #game #hud .motion-readout {
+    bottom: calc(4.4% + 6.67em);
+  }
+}
+@media (max-width: 480px) {
+  #game #hud .motion-readout {
+    bottom: calc(4.4% + 9.83em);
+  }
+}
+@media (max-height: 500px) and (min-aspect-ratio: 6/5) {
+  #game #hud .motion-readout {
+    left: 10%;
+    bottom: auto;
+    top: 4%;
+    transform: none;
+    font-size: 0.87em;
+  }
+  #game #hud.close-shot .journey-actions {
+    bottom: 2.2%;
+  }
+}
+
+@media (max-aspect-ratio: 6/5) {
+  #game.touch:has(.close-shot).playing .joystick {
+    bottom: 25.4%;
+    width: 5.78em;
+    height: 5.78em;
+    opacity: 0.64;
+  }
+  #game.touch #hud.close-shot .motion-readout {
+    bottom: 21.6%;
+  }
+}
+
+/* Candlelight, carved brass and dark slate apply to every in-world panel. */
+#game .overlay {
+  background: radial-gradient(ellipse at center, #150c12aa, #0b0912bd);
+}
+#game .panel {
+  scrollbar-color: #977342 #19151a;
+}
+#game .panel .choice {
+  background: linear-gradient(90deg, #211c1c66, #3329228b, #211c1c66);
+  color: #ede0c4;
+  border: 1px solid #95744794;
+  box-shadow: inset 0 0 0 2px #130f10;
+  min-height: 2.6em;
+  text-shadow: 0 1px 3px #0e0709;
+  filter: none;
+  letter-spacing: 0.11em;
+  transition:
+    color 0.12s,
+    border-color 0.1s;
+}
+#game .panel .choice:before,
+#game .panel .choice:after,
+#game .panel .choice.active i:empty:before,
+#game .panel .choice.active i:empty:after {
+  display: none;
+}
+#game .panel .choice span {
+  padding-bottom: 0.02em;
+}
+#game .panel .choice span:before,
+#game .panel .choice span:after {
+  background: #857250;
+  box-shadow: none;
+  transform: rotate(45deg);
+  width: 0.195em;
+  top: calc(50% - 0.099em);
+}
+#game .panel .choice.active,
+#game .panel .choice:hover,
+#game .panel button:is(.option, .gift):enabled:hover,
+#game .panel button:is(.option, .gift).active:not(.minor) {
+  background:
+    radial-gradient(ellipse 92% 205% at 50% 0, #6e553685, #48352a69 54%, transparent 89%), #261e1c;
+  border-color: #e0bc79;
+  box-shadow:
+    inset 0 0 0 2px #20171b,
+    inset 0 0 13px #ffd89927;
+  transform: none;
+  color: #fff1cb;
+  text-shadow: 0 1px #160e0a;
+  filter: none;
+}
+#game .panel .choice.active span:before,
+#game .panel .choice.active span:after {
+  width: 0.34em;
+  top: calc(50% - 0.182em);
+  box-shadow: 0 0 0.6em #ffbb4a;
+  background: #ffe394;
+}
+#game .panel .choice .ico,
+#game .panel .round .ico {
+  filter: brightness(1.22) grayscale(1) sepia(0.62);
+}
+#game .panel .round {
+  border: 1px solid #c4a77594;
+  color: #ebd9b3;
+  background: #1f1a18;
+  box-shadow: inset 0 0 0 2px #0e0a0c;
+}
+#game .panel .round:hover {
+  border-color: #ffdf9a;
+}
+#game .panel .option.minor {
+  color: #d9be8d;
+  box-shadow: none;
+  background: none;
+}
+#game .panel .gift.active small,
+#game .panel .option.active small {
+  color: #f6e5c7;
+}
+#game .panel .settings label,
+#game .panel .help div {
+  border-bottom: 1px solid #a88a533d;
+  color: #ece2cd;
+}
+#game .panel .settings input {
+  accent-color: #d7b36e;
+}
+#game .panel:has(.help) {
+  width: min(33em, 95vw);
+  gap: 0.65em;
+  padding: 1.38em 2em;
+  font-size: clamp(12px, min(2.23vh, 1.65vw), 23px);
+}
+#game .panel:has(.help) p {
+  line-height: 1.68;
+  margin-bottom: 0;
+}
+#game .panel .help div {
+  padding: 0.51em 0.15em;
+  gap: 0.3em;
+}
+#game .panel .help div span {
+  text-align: right;
+}
+#game .panel .tell-list {
+  display: flex;
+  gap: 1.51em;
+  justify-content: center;
+  margin: 0.02em auto 0.48em;
+}
+#game .tell-list span:first-child {
+  color: #fff3cf;
+}
+#game .tell-list span:nth-child(2) {
+  color: #ffc76e;
+}
+#game .tell-list span:last-child {
+  color: #ff8a6f;
+}
+#game .panel .divider {
+  background: linear-gradient(to right, transparent, #957953, transparent);
+}
+@media (max-width: 720px) {
+  #game .panel:has(.help) {
+    font-size: clamp(12px, 3.64vw, 17px);
+    padding: 1.75em 1.55em;
+    gap: 1em;
+  }
+  #game .panel .tell-list {
+    gap: 0.72em;
+  }
+}
+@media (max-height: 530px) and (min-aspect-ratio: 1/1) {
+  #game .panel:has(.help) {
+    font-size: clamp(10px, 2.71vh, 14px);
+    gap: 0.47em;
+    padding: 1.3em 2em;
+  }
+  #game .panel .help div {
+    padding: 0.39em 0.1em;
+  }
+}
+
+#stage.can-touch-ear,
+#stage.can-touch-ear canvas {
+  cursor: grab;
+}
+#stage.can-touch-ear:active canvas {
+  cursor: grabbing;
+}
+
+#game.playing:has(#hud.ritual) #tools {
+  top: max(6.1vh, env(safe-area-inset-top));
+  opacity: 0.74;
+}
+#game.playing:has(#hud.ritual) #tools:hover {
+  opacity: 1;
+}
+#death-sign:not([hidden]) {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 32;
+  background: linear-gradient(
+    180deg,
+    transparent 28%,
+    #0905075e 39%,
+    #090507c4 49%,
+    #080507b5 54%,
+    #07060842 63%,
+    transparent 72%
+  );
+}
+#death-sign span {
+  font:
+    normal clamp(2.6rem, min(9vw, 16vh), 11rem) / 1 'Times New Roman',
+    Georgia,
+    serif;
+  color: #b62722;
+  letter-spacing: var(--spread);
+  text-shadow:
+    0 0 0.07em #400000,
+    0 0 0.23em #8b1917a8,
+    0 0.024em 0.029em #000;
+  transform: scale(var(--scale));
+}
+#game.dying #hud,
+#game.dying #tools,
+#game.dying .pin,
+#game.finishing .pin,
+#game.finishing #hud .notice,
+#game.finishing #hud .tip {
+  opacity: 0;
+  pointer-events: none;
+}
+#game.finishing #stage:after {
+  background: radial-gradient(ellipse 58% 66% at center, transparent 26%, #180f11a6 83%, #080609ee);
+  opacity: var(--focus);
+  box-shadow:
+    inset 0 5vh #0b090a,
+    inset 0 -5vh #0b090a;
+}
+#game #stage .pin.finish {
+  display: block;
+  color: #ffd69b;
+  padding: 0.31em 0.84em;
+  border-top: 1px solid #ae7442;
+  border-bottom: 1px solid #ae7442;
+  background: linear-gradient(90deg, transparent, #1c0908ea 10%, #270909ed 90%, transparent);
+  font-size: clamp(13px, 1.13vw, 22px);
+  z-index: 5;
+  text-shadow: 1px 1px #000;
+  font-variant-numeric: tabular-nums;
+}
+#game #stage .pin.finish[hidden] {
+  display: none;
+}
+#game #stage .pin.finish.ready {
+  color: #fff5c5;
+  border-color: #ffe4a7;
+  background: linear-gradient(90deg, transparent, #64160deb 12%, #78180ff5 50%, #64160deb 88%, transparent);
+}
+#game #stage .pin.finish::after {
+  position: absolute;
+  left: 50%;
+  bottom: -0.43em;
+  content: '';
+  width: 0.58em;
+  height: 0.58em;
+  transform: translateX(-50%) rotate(45deg);
+  background: #ffe09a;
+  box-shadow: 0 0 0.48em #ff7845;
+}
+#game #hud.break-window .use {
+  color: #fff5cf;
+  background: linear-gradient(90deg, transparent, #57130def 16%, #821e11f5 50%, #57130def 84%, transparent);
+  border-image: linear-gradient(90deg, transparent, #ffb652, #fffac9, #ffb652, transparent) 1;
+  font-size: 1.16em;
+  animation: glint-window 0.54s ease-in-out infinite alternate;
+}
+@keyframes glint-window {
+  to {
+    filter: brightness(1.34);
+  }
+}
+#hud .weapon .shot-hint {
+  position: absolute;
+  white-space: nowrap;
+  bottom: 112%;
+  left: 0;
+  color: #ffcd90;
+  background: linear-gradient(90deg, #20151bf5 65%, #22151a2b);
+  padding: 0.31em 1.1em 0.31em 0.55em;
+  border-left: 2px solid #cc8b5d;
+  font: 400 0.843em var(--type);
+}
+#hud .weapon .shot-hint.above {
+  bottom: calc(112% + 2.42em);
+}

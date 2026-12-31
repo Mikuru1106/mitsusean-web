@@ -1,73 +1,95 @@
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { FiMenu, FiX } from 'react-icons/fi';
+import { FaHeart } from 'react-icons/fa';
 import { profile, navLinks } from '../data/content';
 import { formatNum, useBiliStats } from '../hooks/useBiliStats';
 
 export default function Header() {
   const stats = useBiliStats();
 
-  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [atTop, setAtTop] = useState(true);
   const location = useLocation();
-  const scrollTo = (hash: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!hash.startsWith('#')) {
-      e.preventDefault();
-      navigate(hash);
-      return;
-    }
-    e.preventDefault();
-    if (location.pathname !== '/') {
-      navigate(`/${hash}`);
-      return;
-    }
-    const el = document.querySelector(hash);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+  const home = location.pathname === '/' ? '/' + location.search : '/';
+  const [currentSection, setCurrentSection] = useState('#hero');
+
+  useEffect(() => {
+    if (location.pathname !== '/') return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setAtTop(window.scrollY < 56);
+      const offset = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--site-header-offset')) || 72) + 16;
+      let current = '#hero';
+      for (const link of navLinks) {
+        if (!link.path.startsWith('#')) continue;
+        const section = document.getElementById(link.path.slice(1));
+        if (section && section.getBoundingClientRect().top <= offset) current = link.path;
+      }
+      setCurrentSection(current);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    schedule();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [open]);
 
   return (
-    <header className="fixed left-0 right-0 top-0 z-50 px-4 pt-4">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between gap-3">
-        {/* 站点名牌胶囊 */}
-        <a
-          href="#hero"
-          onClick={scrollTo('#hero')}
-          className="yaron-pill group flex items-center gap-2.5 py-1.5 pl-1.5 pr-4"
-        >
-          <img
-            src={profile.avatar}
-            alt={profile.name}
-            referrerPolicy="no-referrer"
-            className="size-9 rounded-full object-cover ring-2 ring-[#ff8fab]/50 transition-transform duration-300 group-hover:scale-105"
-          />
-          <span className="text-sm font-bold tracking-wide text-[#b76e79]">
-            {profile.name}'s Site
-          </span>
-        </a>
+    <header className="site-header fixed inset-x-0 top-0 z-50" data-cover={location.pathname === '/' && atTop}
+      onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
+      <nav aria-label="主导航">
+        <Link to={home + '#hero'} state={{ glide: true }} onClick={() => setOpen(false)}
+          className="site-brand" aria-label={`返回${profile.name}首页`}>
+          <svg viewBox="0 0 54 48" fill="currentColor" aria-hidden="true">
+            <path d="M25 1C23 19 21 21 2 25c18 1 20 5 22 22 4-18 6-20 23-23C30 21 28 19 25 1Z"/>
+            <path d="M44 0q-1 9-10 10 9 1 10 10 1-9 10-10Q45 9 44 0Z"/>
+            <ellipse cx="25" cy="25" rx="25" ry="9" transform="rotate(-35 25 25)" fill="none" stroke="currentColor" strokeWidth="2"/>
+          </svg>
+          <span>{profile.nameJP}<small>FOR MITSUSEAN</small></span>
+        </Link>
 
-        {/* 锚点导航胶囊 */}
-        <div className="yaron-pill hidden items-center gap-0.5 p-1.5 md:flex">
+        <button type="button" className="waterfall-menu" aria-label={open ? '收起导航' : '打开导航'} aria-expanded={open}
+          aria-controls="waterfall-nav" onClick={() => setOpen(!open)}>
+          {open ? <FiX /> : <FiMenu />}
+        </button>
+        <div id="waterfall-nav" className={open ? 'is-open' : undefined}>
           {navLinks.map((link) => (
-            <a
+            <Link
               key={link.path}
-              href={link.path}
-              onClick={scrollTo(link.path)}
-              className="rounded-full px-4 py-2 text-xs font-bold tracking-[0.15em] text-[#5f4b52] transition-all duration-300 hover:bg-[#ff8fab]/15 hover:text-[#b76e79]"
+              to={home + link.path}
+              aria-current={location.pathname === '/' && currentSection === link.path ? 'location' : undefined} state={{ glide: true }} onClick={() => setOpen(false)}
             >
               {link.label}
-            </a>
+              <svg aria-hidden="true" viewBox="0 0 82 38" preserveAspectRatio="none">
+                <path d="M62 3C37-1 2 12 3 24s64 10 75-7C86 4 59 2 39 8" pathLength="1"/>
+              </svg>
+            </Link>
           ))}
         </div>
 
-        {/* 实时粉丝胶囊 */}
-        <a
-          href="#observatory"
-          onClick={scrollTo('#observatory')}
-          className="hero-live-badge !tracking-[0.12em]"
+        <Link
+          to={home + '#observatory'}
+          state={{ glide: true }} onClick={() => setOpen(false)}
+          className="site-followers"
           title={stats.live ? 'B站实时粉丝数' : '快照粉丝数'}
         >
-          <span className="hero-live-dot" aria-hidden="true" />
-          <span>
-            {stats.live ? 'LIVE' : 'SNAPSHOT'} · {formatNum(stats.latest.followers)}
-          </span>
-        </a>
+          <FaHeart aria-hidden="true" /> {formatNum(stats.latest.followers)} 粉丝
+        </Link>
       </nav>
     </header>
   );

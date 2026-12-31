@@ -1,0 +1,12 @@
+:root[data-palette="lavender"] {
+  --fan-ink: #4e466b;
+  --gallery-sky: #f1f4ff;
+  --fan-muted: #746b8d;
+  --fan-purple: #7967a5;
+  --fan-lavender: #e8e2fc;
+  --fan-sky: #def2ff;
+  --fan-pink: #fce5f0;
+  --fan-paper: #ffffffed;
+  --fan-line: #b7a7db42;
+  --fan-shadow: 0 4px 12px #8370a510, 0 18px 42px -18px #72659545;
+}

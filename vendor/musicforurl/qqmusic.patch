@@ -1,0 +1,566 @@
+diff --git a/lib/qqmusic.js b/lib/qqmusic.js
+index 0b1e5ed..21db955 100644
+--- a/lib/qqmusic.js
++++ b/lib/qqmusic.js
+@@ -40,7 +40,7 @@ function parseCookieString(cookieStr) {
+ function extractUin(cookie) {
+   const obj = typeof cookie === 'string' ? parseCookieString(cookie) : cookie;
+   let uin = obj.uin || obj.wxuin || obj.o_cookie || '';
+-  uin = String(uin).replace(/\D/g, '');
++  uin = ametoAccount(uin);
+   return uin;
+ }
+ 
+@@ -98,7 +98,7 @@ function getCoverUrl(album) {
+ }
+ 
+ function getSetCookieList(headers) {
+-  if (!headers || typeof headers.getSetCookie !== 'function') return [];
++  if (typeof headers?.getSetCookie !== 'function') return headers?.getAll?.('Set-Cookie') || [];
+   return headers.getSetCookie();
+ }
+ 
+@@ -111,12 +111,6 @@ function parseQQJsonPayload(text) {
+   return JSON.parse(payload);
+ }
+ 
+-function pickQQApiMessage(data) {
+-  if (!data || typeof data !== 'object') return '';
+-  const msg = data.message || data.msg || data.errmsg || data.tips || '';
+-  return typeof msg === 'string' ? msg.trim() : '';
+-}
+-
+ function qqAuthorizationError() {
+   return Object.assign(new Error('QQ 音乐授权未完成，请重新扫码'), { status: 401 });
+ }
+@@ -125,7 +119,7 @@ function authorizationUrl(value, base) {
+   const url = new URL(value, base);
+   if (url.protocol !== 'https:' || url.username || url.password || url.port ||
+     !['ssl.ptlogin2.graph.qq.com', 'ssl.ptlogin2.qq.com', 'graph.qq.com', 'y.qq.com', 'u.y.qq.com'].includes(url.hostname)) {
+-    throw qqAuthorizationError();
++    throw Object.assign(qqAuthorizationError(), { ametoFailure: 'redirect' });
+   }
+   return url;
+ }
+@@ -172,35 +166,53 @@ function authorizationCookies() {
+   };
+ }
+ 
+-async function followAuthorization(start, cookies) {
++const { account: ametoAccount, decimalId, createdPage, playlistDetail } = require('./qq-library.cjs');
++const { beginAuthorization, rejectedBeforeScan, validateHop, webReturn } = require('./qq-web-authorization.cjs');
++
++async function followAuthorization(start, cookies, attempt) {
+   let current = authorizationUrl(start);
+   const visited = new Set();
+   for (let redirects = 0; redirects <= 5; redirects++) {
+-    if (visited.has(current.href)) throw qqAuthorizationError();
++    if (visited.has(current.href)) throw Object.assign(qqAuthorizationError(), { ametoFailure: 'redirect' });
+     visited.add(current.href);
+     const cookie = cookies.header(current);
+     const response = await qqFetch(current.href, {
+       redirect: 'manual', headers: cookie ? { Cookie: cookie } : {},
+     });
+     cookies.collect(response, current);
+-    await response.body?.cancel();
+-    if (![301, 302, 303, 307, 308].includes(response.status)) {
+-      if (!response.ok) throw qqAuthorizationError();
+-      return;
++    const httpRedirect = [301, 302, 303, 307, 308].includes(response.status);
++    const web = attempt && !attempt.returned && current.origin === 'https://graph.qq.com';
++    let location;
++    try {
++      if (httpRedirect) {
++        location = response.headers.get('location');
++      } else {
++        if (!response.ok) throw Object.assign(qqAuthorizationError(), {
++          ametoFailure: attempt?.returned ? 'callbackHttp' : 'providerHttp',
++        });
++        if (!web) return false;
++        location = await webReturn(response);
++        if (!location) {
++          const type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
++          return type === 'text/html';
++        }
++      }
++    } finally {
++      await response.body?.cancel().catch(() => {});
+     }
+-    const location = response.headers.get('location');
+-    if (!location) throw qqAuthorizationError();
+-    // 下一跳在任何请求与 Cookie 发送之前校验，支持同域相对 Location。
+-    current = authorizationUrl(location, current);
++    if (!location) throw Object.assign(qqAuthorizationError(), { ametoFailure: 'redirect' });
++    const next = authorizationUrl(location, current);
++    if (attempt) validateHop(attempt, next, httpRedirect);
++    current = next;
+   }
+-  throw qqAuthorizationError();
++  throw Object.assign(qqAuthorizationError(), { ametoFailure: 'redirect' });
+ }
+ 
+ function extractUinFromRedirectUrl(redirectUrl) {
+   if (!redirectUrl) return '';
+   try {
+     const url = new URL(String(redirectUrl));
+-    const uin = (url.searchParams.get('uin') || '').replace(/\D/g, '');
++    const uin = ametoAccount(url.searchParams.get('uin'));
+     return uin;
+   } catch (_) {
+     return '';
+@@ -257,7 +269,15 @@ function parsePtuiCallbackPayload(text) {
+     }
+ 
+     if (escaped) {
+-      current += ch;
++      if (fields.length === 2 && (ch === 'x' || ch === 'u')) {
++        const width = ch === 'x' ? 2 : 4;
++        const hex = argsText.slice(i + 1, i + 1 + width);
++        if (hex.length !== width || !/^[a-f0-9]+$/i.test(hex)) return null;
++        const code = Number.parseInt(hex, 16);
++        if (code < 33 || code > 126) return null;
++        current += String.fromCharCode(code);
++        i += width;
++      } else current += ch;
+       escaped = false;
+       continue;
+     }
+@@ -341,6 +361,7 @@ async function musicuRequest(data, cookie = '') {
+ 
+   const cookieStr = normalizeCookie(cookie);
+   const res = await qqFetch(`${MUSICU_FCG}?${params.toString()}`, {
++    redirect: 'manual',
+     headers: {
+       ...(cookieStr ? { Cookie: cookieStr } : {}),
+     },
+@@ -353,13 +374,16 @@ async function musicuRequest(data, cookie = '') {
+ // ─── QR 码登录 ────────────────────────────────────────────
+ 
+ async function createQRCode() {
++  if (await rejectedBeforeScan(musicAuthorization())) {
++    throw Object.assign(new Error('AMETO_QQ_callbackRejected'), { status: 503 });
++  }
+   const t = (Math.random()).toFixed(16);
+   const url = `${QR_SHOW_URL}?appid=${QQ_MUSIC_APPID}&e=2&l=M&s=3&d=72&v=4&t=${t}&daid=${QQ_MUSIC_DAID}&pt_3rd_aid=100497308`;
+ 
+   const res = await qqFetch(url);
+   if (!res.ok) throw new Error('获取QQ音乐二维码失败');
+ 
+-  const setCookies = res.headers.getSetCookie ? res.headers.getSetCookie() : [];
++  const setCookies = getSetCookieList(res.headers);
+   let qrsig = '';
+   for (const c of setCookies) {
+     const m = c.match(/qrsig=([^;]+)/);
+@@ -375,6 +399,7 @@ async function createQRCode() {
+   return { qrsig, qrimg };
+ }
+ 
++
+ async function checkQRCode(qrsig) {
+   const ptqrtoken = hash33(qrsig);
+   const url = `${QR_LOGIN_URL}?u1=https%3A%2F%2Fgraph.qq.com%2Foauth2.0%2Flogin_jump&ptqrtoken=${ptqrtoken}&ptredirect=0&h=1&t=1&g=1&from_ui=1&ptlang=2052&action=0-0-${Date.now()}&js_ver=21122200&js_type=1&login_sig=&pt_uistyle=40&aid=${QQ_MUSIC_APPID}&daid=${QQ_MUSIC_DAID}&pt_3rd_aid=100497308&has_signing=1`;
+@@ -408,21 +433,41 @@ async function checkQRCode(qrsig) {
+       const finalCookie = cookies.header(MUSICU_FCG);
+       const finalUin = extractUin(finalCookie);
+       if (!/^\d{1,20}$/.test(finalUin) || !extractMusicKey(finalCookie) ||
+-        (confirmedUin && confirmedUin !== finalUin)) throw qqAuthorizationError();
++        confirmedUin !== finalUin) {
++        const ametoFailure = !extractMusicKey(finalCookie) ? 'grant'
++          : !/^\d{1,20}$/.test(finalUin) ? 'account' : 'identity';
++        throw Object.assign(qqAuthorizationError(), { ametoFailure });
++      }
+       return { code: 0, message: '登录成功', cookie: finalCookie, nickname, uin: finalUin };
+-    } catch (_) {
+-      throw qqAuthorizationError();
++    } catch (failure) {
++      const allowed = ['redirect', 'grant', 'page', 'account', 'identity', 'cancelled', 'timeout',
++        'callbackTarget', 'callbackState', 'callbackCode', 'callbackRejected', 'providerDenied', 'providerHttp', 'callbackHttp'];
++      const reason = allowed.includes(failure?.ametoFailure)
++        ? failure.ametoFailure
++        : failure?.name === 'AbortError' || failure?.name === 'TimeoutError' ? 'timeout'
++        : failure?.cause?.code || failure?.message === 'fetch failed' ? 'network'
++        : failure?.status === 401 ? 'unverified' : 'unexpected'
++      const check = /^Q[123][1-6][0-5][012]$/.test(failure?.ametoCheck) ? '_' + failure.ametoCheck : ''
++      throw Object.assign(qqAuthorizationError(), { message: 'AMETO_QQ_' + reason + check })
+     }
+   }
+ 
+   return { code, message, nickname };
+ }
+ 
+-async function authQQMusic(cookies) {
++function musicAuthorization() {
+   // 通过 QQ 互联授权获取 QQ 音乐 cookie
+   const authUrl = `${AUTH_URL}?response_type=code&client_id=100497308&redirect_uri=https%3A%2F%2Fy.qq.com%2Fcgi-bin%2Fmusicu.fcg&scope=all&state=state&display=pc`;
+ 
+-  await followAuthorization(authUrl, cookies);
++  return beginAuthorization(authUrl);
++}
++
++async function authQQMusic(cookies) {
++  const attempt = musicAuthorization();
++  const atPage = await followAuthorization(attempt.url, cookies, attempt);
++  if (!attempt.returned) throw Object.assign(qqAuthorizationError(), {
++    ametoFailure: atPage ? 'page' : 'grant',
++  });
+ }
+ 
+ // ─── 登录状态检查 ──────────────────────────────────────────
+@@ -448,7 +493,7 @@ async function checkLoginStatus(cookie, expectedUin) {
+ 
+     const info = result?.req_0?.data?.map_userinfo?.[uin];
+     if (result?.code !== 0 || result?.req_0?.code !== 0 || result?.req_0?.data?.code !== 0 ||
+-      !info || (typeof info.uin === 'number' && !Number.isSafeInteger(info.uin)) || String(info.uin) !== uin) {
++      !info || ametoAccount(info.uin) !== uin) {
+       return { logged: false };
+     }
+ 
+@@ -466,12 +511,15 @@ async function checkLoginStatus(cookie, expectedUin) {
+ 
+ // ─── 用户歌单 ─────────────────────────────────────────────
+ 
+-async function getUserPlaylists(uin, cookie = '') {
++async function getUserPlaylists(uin, cookie = '', offset = 0, limit = 100) {
++  if (!/^[1-9]\d{0,19}$/.test(uin) || extractUin(cookie) !== String(uin) || !extractMusicKey(cookie)) {
++    throw qqAuthorizationError();
++  }
+   const params = new URLSearchParams({
+     hostUin: '0',
+     hostuin: uin,
+-    sin: '0',
+-    size: '200',
++    sin: String(offset),
++    size: String(limit),
+     g_tk: '5381',
+     loginUin: '0',
+     format: 'json',
+@@ -484,43 +532,23 @@ async function getUserPlaylists(uin, cookie = '') {
+ 
+   const cookieStr = normalizeCookie(cookie);
+   const res = await qqFetch(`https://c.y.qq.com/rsc/fcgi-bin/fcg_user_created_diss?${params.toString()}`, {
++    redirect: 'manual',
+     headers: {
+       Referer: 'https://y.qq.com/portal/profile.html',
+       ...(cookieStr ? { Cookie: cookieStr } : {}),
+     },
+   });
+ 
+-  const text = await res.text();
+-  const data = parseQQJsonPayload(text);
+-
+-  if (data.code === 4000) {
+-    return { playlists: [], hasMore: false, count: 0 };
+-  }
+-
+-  if (!data.data || !data.data.disslist) {
+-    throw new Error(data.msg || '获取QQ音乐用户歌单失败');
+-  }
+-
+-  const playlists = data.data.disslist.map(p => ({
+-    id: String(p.tid || p.dirid),
+-    name: p.diss_name || '',
+-    cover: p.diss_cover || '',
+-    trackCount: p.song_cnt || 0,
+-    creator: data.data.hostname || '',
+-    userId: uin,
+-    playCount: p.listen_num || 0,
+-  }));
+-
+-  return {
+-    playlists,
+-    hasMore: false,
+-    count: playlists.length,
+-  };
++  if (!res.ok) throw new Error('QQ playlist request failed');
++  return createdPage(parseQQJsonPayload(await res.text()), String(uin), offset, limit);
+ }
+ 
+ // ─── 歌单详情 ─────────────────────────────────────────────
+ 
+ async function getPlaylistDetail(disstid, cookie = '') {
++  const owner = extractUin(cookie);
++  if (!decimalId(owner) || !extractMusicKey(cookie)) throw qqAuthorizationError();
++  if (!decimalId(disstid)) throw new Error('Invalid QQ playlist ID');
+   const params = new URLSearchParams({
+     type: '1',
+     utf8: '1',
+@@ -536,37 +564,18 @@ async function getPlaylistDetail(disstid, cookie = '') {
+ 
+   const cookieStr = normalizeCookie(cookie);
+   const res = await qqFetch(`https://c.y.qq.com/qzone/fcg-bin/fcg_ucc_getcdinfo_byids_cp.fcg?${params.toString()}`, {
++    redirect: 'manual',
+     headers: {
+       Referer: 'https://y.qq.com/n/yqq/playlist',
+       ...(cookieStr ? { Cookie: cookieStr } : {}),
+     },
+   });
+ 
+-  const text = await res.text();
+-  const data = parseQQJsonPayload(text);
+-  const code = Number(data?.code);
+-  const subcode = Number(data?.subcode);
+-  const upstreamMessage = pickQQApiMessage(data);
+-
+-  const tags = [];
+-  if (Number.isFinite(code) && code !== 0) tags.push(`code=${code}`);
+-  if (Number.isFinite(subcode) && subcode !== 0) tags.push(`subcode=${subcode}`);
+-  const suffix = tags.length ? ` (${tags.join(', ')})` : '';
+-
+-  if (Number.isFinite(code) && code !== 0) {
+-    const reason = upstreamMessage || 'QQ歌单不存在或无访问权限';
+-    throw new Error(`${reason}${suffix}`);
+-  }
+-
+-  if (!data.cdlist || !data.cdlist[0]) {
+-    const reason = upstreamMessage || 'QQ歌单详情为空，可能歌单不存在或无访问权限';
+-    throw new Error(`${reason}${suffix}`);
+-  }
+-
+-  const cd = data.cdlist[0];
+-  const tracks = (cd.songlist || []).map(t => ({
+-    id: String(t.songmid || t.mid || t.songid),
+-    songId: t.songid,
++  if (!res.ok) throw new Error('QQ playlist detail request failed');
++  const cd = playlistDetail(parseQQJsonPayload(await res.text()), owner, String(disstid));
++  const tracks = cd.songlist.filter(t => t && typeof t === 'object').map(t => ({
++    id: String(t.songmid || t.mid || decimalId(t.songid ?? t.id)),
++    songId: decimalId(t.songid ?? t.id),
+     name: t.songname || t.name || '',
+     artist: getArtists(t.singer),
+     duration: getDurationSeconds(t.interval || t.duration || 0),
+diff --git a/cloudflare/src/index.js b/cloudflare/src/index.js
+index 79c5a15..de00ec4 100644
+--- a/cloudflare/src/index.js
++++ b/cloudflare/src/index.js
+@@ -1,4 +1,5 @@
+ import qqmusic from '../../lib/qqmusic.js';
++import qplay from '../../lib/qq-qplay.cjs';
+ import * as netease from './netease.js';
+ import { packedAudioResponse } from './packed-audio.js';
+ import { PLAY_LOG_RETENTION_MS, prunePlaybackLogs, readGlobalPlaybackRanking, readPlaybackRanking, recordPlayback } from './playback-history.js';
+@@ -116,6 +117,87 @@ async function accountStatus(platform, cookie, expectedUin) {
+   return netease.checkLoginStatus(cookie);
+ }
+ 
++async function consumeQQScan(env, keyHash) {
++  // Only one final poll may win, and only while this QR is still active.
++  const { meta } = await env.DB.prepare(`
++    DELETE FROM qr_sessions WHERE platform = ? AND key_hash = ? AND expires_at_ms > ?
++  `).bind('qq', keyHash, Date.now()).run();
++  return meta.changes === 1;
++}
++
++function clientIp(request) {
++  const ip = request.headers.get('CF-Connecting-IP');
++  if (!ip || !/^[0-9a-fA-F.:]{2,45}$/.test(ip)) throw Object.assign(new Error('Missing client IP'), { status: 400 });
++  return ip;
++}
++
++async function pollQPlay(env, request, key, keyHash) {
++  const ip = clientIp(request);
++  let result;
++  try {
++    result = await qplay.poll(env.AMETO_QQ_QPLAY, key, ip, request.headers.get('x-ameto-device'));
++  } catch (error) {
++    if (error?.status === 401) await consumeQQScan(env, keyHash);
++    throw error;
++  }
++  if (result.code === 801 || result.code === 802) return json({ success: true, code: result.code });
++  // Claim the code before exchanging it, so a concurrent poll cannot redeem
++  // it twice. Never retry a one-time code if the result is lost.
++  if (result.code !== 803) {
++    await consumeQQScan(env, keyHash);
++    return json({ success: true, code: result.code });
++  }
++  const claim = 'redeeming:' + keyHash;
++  const { meta } = await env.DB.prepare(`
++    UPDATE qr_sessions SET key_hash = ? WHERE platform = ? AND key_hash = ? AND expires_at_ms > ?
++  `).bind(claim, 'qq', keyHash, Date.now()).run();
++  if (meta.changes !== 1) return fail('二维码已过期，请刷新');
++  try {
++    const { userId, session, expiresIn } = await qplay.redeem(env.AMETO_QQ_QPLAY, result, ip);
++    if (!await consumeQQScan(env, claim) || expiresIn <= 0) return fail('二维码已过期，请刷新');
++    const { token } = await createSession(env, 'qq', { userId }, session);
++    return json({ success: true, code: 803, data: { token, user: { userId }, expiresIn } });
++  } catch (error) {
++    await consumeQQScan(env, claim);
++    if (error?.message === 'AMETO_QQ_libraryDenied') return fail('AMETO_QQ_libraryDenied', 401);
++    if (error?.status === 401) throw error;
++    return fail('AMETO_QQ_unverified', 401);
++  }
++}
++
++async function pollQQScan(env, key, keyHash) {
++  let result;
++  try {
++    result = await qqmusic.checkQRCode(key);
++  } catch (error) {
++    if (error?.status === 401) await consumeQQScan(env, keyHash);
++    throw error;
++  }
++  if (result.code === 66 || result.code === 67) {
++    return json({ success: true, code: result.code === 66 ? 801 : 802 });
++  }
++  if (result.code !== 0) {
++    await consumeQQScan(env, keyHash);
++    return json({ success: true, code: result.code === 65 ? 800 : 804 });
++  }
++
++  const cookie = String(result.cookie || '').trim();
++  const userId = String(result.uin || '');
++  const granted = /^[1-9]\d{0,19}$/.test(userId) && qqmusic.extractUin(cookie) === userId && qqmusic.extractMusicKey(cookie);
++  const status = granted ? await accountStatus('qq', cookie, userId) : null;
++  // The user could have cancelled or refreshed the code during either request.
++  if (!await consumeQQScan(env, keyHash)) return fail('二维码已过期，请刷新');
++  if (!granted) return fail('QQ 音乐授权未完成，请重新扫码', 401);
++  if (!status?.logged || !status.userId) return fail('AMETO_QQ_unverified', 401);
++  if (String(status.userId) !== userId) return fail('登录身份不一致，请重新扫码', 401);
++  return saveLogin(env, 'qq', {
++    ...status,
++    userId,
++    nickname: status.nickname || result.nickname || `QQ用户${userId}`,
++    avatar: status.avatar || qqmusic.buildQQAvatarUrl(userId),
++  }, cookie, 803);
++}
++
+ async function authRoute(request, env, platform, path, url) {
+   const method = request.method;
+   // 游客平台没有账号体系：状态查询照常返回「未登录 + 不支持」，其余接口明确拒绝
+@@ -144,6 +226,15 @@ async function authRoute(request, env, platform, path, url) {
+     return json({ success: true, message: '已退出登录' });
+   }
+ 
++  if (platform === 'qq' && method === 'POST' && path === '/qrcode/cancel') {
++    const { key } = await bodyJson(request);
++    if (typeof key !== 'string' || !key || key.length > 512) return fail('无效的扫码会话');
++    const hash = await sha256Hex(key);
++    await env.DB.prepare('DELETE FROM qr_sessions WHERE platform = ? AND key_hash IN (?, ?)')
++      .bind('qq', hash, 'redeeming:' + hash).run();
++    return json({ success: true });
++  }
++
+   const isQrPoll = method === 'GET' && path === '/qrcode/check';
+   if (await rateLimited(env, request, `${platform}:${isQrPoll ? 'qr-poll' : 'auth'}`, isQrPoll ? 45 : 12)) {
+     return fail('登录请求过于频繁，请稍后再试', 429, { 'retry-after': String(retryAfter()) });
+@@ -151,16 +242,22 @@ async function authRoute(request, env, platform, path, url) {
+ 
+   if (method === 'GET' && path === '/qrcode') {
+     if (!upstream.createQRCode) return fail('该平台不支持扫码登录', 501);
+-    const result = await upstream.createQRCode();
+-    const key = platform === 'qq' ? result.qrsig : result.key;
+-    if (!key || !result.qrimg) return fail('获取二维码失败', 502);
++    // Ameto always requests a site-bound grant. A missing or invalid site
++    // registration is terminal. Never retry through a different client.
++    const open = platform === 'qq' && (env.AMETO_QQ_QPLAY != null || request.headers.has('x-ameto-device'));
++    const result = open
++      ? await qplay.start(env.AMETO_QQ_QPLAY, request.headers.get('x-ameto-device'), clientIp(request))
++      : await upstream.createQRCode();
++    const key = open || platform !== 'qq' ? result.key : result.qrsig;
++    if (!key || !(open ? result.qr : result.qrimg)) return fail('获取二维码失败', 502);
+     const keyHash = await sha256Hex(key);
+     await env.DB.prepare('DELETE FROM qr_sessions WHERE expires_at_ms <= ?')
+       .bind(Date.now()).run();
+     await env.DB.prepare(`
+       INSERT INTO qr_sessions (platform, key_hash, expires_at_ms) VALUES (?, ?, ?)
+       ON CONFLICT (platform, key_hash) DO UPDATE SET expires_at_ms = excluded.expires_at_ms
+-    `).bind(platform, keyHash, Date.now() + QR_TTL_MS).run();
++    `).bind(platform, keyHash, Date.now() + (open ? result.expiresIn * 1000 : QR_TTL_MS)).run();
++    if (open) return json({ success: true, data: result });
+     return json({ success: true, data: { key, qrimg: result.qrimg } });
+   }
+ 
+@@ -173,49 +270,29 @@ async function authRoute(request, env, platform, path, url) {
+       SELECT 1 FROM qr_sessions WHERE platform = ? AND key_hash = ? AND expires_at_ms > ?
+     `).bind(platform, keyHash, Date.now()).first();
+     if (!session) return fail('二维码已过期，请刷新');
++    if (platform === 'qq' && (env.AMETO_QQ_QPLAY != null || request.headers.has('x-ameto-device'))) {
++      return pollQPlay(env, request, key, keyHash);
++    }
++    if (platform === 'qq') return pollQQScan(env, key, keyHash);
+ 
+     const result = await upstream.checkQRCode(key);
+-    const successCode = platform === 'qq' ? 0 : 803;
+-    if (result.code === successCode) {
++    if (result.code === 803) {
+       await env.DB.prepare('DELETE FROM qr_sessions WHERE platform = ? AND key_hash = ?')
+         .bind(platform, keyHash).run();
+       const cookie = String(result.cookie || '').trim();
+       if (!cookie) return fail('登录成功但未取得会话 Cookie');
+-      let status;
+-      if (platform === 'qq') {
+-        // 身份来自服务器持有的二维码确认结果；公开用户资料只用于补充展示。
+-        const userId = String(result.uin || '');
+-        if (!/^\d{1,20}$/.test(userId) || qqmusic.extractUin(cookie) !== userId || !qqmusic.extractMusicKey(cookie)) {
+-          return fail('QQ 音乐授权未完成，请重新扫码', 401);
+-        }
+-        status = await accountStatus(platform, cookie, userId);
+-        if (status.userId && String(status.userId) !== userId) return fail('登录身份不一致，请重新扫码', 401);
++      let status = await accountStatus(platform, cookie);
++      if (!status.logged || !status.userId) return fail('登录状态异常');
++      if (platform === 'kugou') {
+         status = {
+           ...status,
+-          userId,
+-          nickname: status.nickname || result.nickname || `QQ用户${userId}`,
+-          avatar: status.avatar || qqmusic.buildQQAvatarUrl(userId),
++          nickname: status.nickname || result.nickname || `酷狗用户${status.userId}`,
++          avatar: status.avatar || result.avatar || '',
+         };
+-      } else {
+-        status = await accountStatus(platform, cookie);
+-        if (!status.logged || !status.userId) return fail('登录状态异常');
+-        if (platform === 'kugou') {
+-          status = {
+-            ...status,
+-            nickname: status.nickname || result.nickname || `酷狗用户${status.userId}`,
+-            avatar: status.avatar || result.avatar || '',
+-          };
+-        }
+       }
+-      return saveLogin(env, platform, {
+-        ...status,
+-        avatar: status.avatar || (platform === 'qq' ? qqmusic.buildQQAvatarUrl(status.userId) : ''),
+-      }, cookie, 803);
++      return saveLogin(env, platform, { ...status, avatar: status.avatar || '' }, cookie, 803);
+     }
+-    const code = platform === 'qq'
+-      ? ({ 66: 801, 67: 802, 65: 800 }[result.code] ?? result.code)
+-      : result.code;
+-    return json({ success: true, code, message: result.message || '' });
++    return json({ success: true, code: result.code, message: result.message || '' });
+   }
+ 
+   if (method === 'POST' && path === '/login/cookie') {
+@@ -309,6 +386,13 @@ async function playlistRoute(request, env, ctx, platform, path, url) {
+   const user = sessionUser || (meta.guestPlayback ? guestUser(platform) : null);
+   if (!user) return fail('请先登录', 401);
+ 
++  if (platform === 'qq' && request.method === 'GET' && path === '/tracks') {
++    if (!user.platform_user_id.startsWith('qplay:')) return fail('请先登录', 401);
++    const data = await qplay.tracks(env.AMETO_QQ_QPLAY, clientIp(request), user.platform_user_id,
++      await decryptCookie(env, user), url.searchParams.get('id'), Number(url.searchParams.get('offset')));
++    return json({ success: true, data });
++  }
++
+   if ((request.method === 'GET' && ['/parse', '/url'].includes(path)) ||
+     (request.method === 'POST' && path === '/generate')) {
+     await admitControl(env, request, platform);
+@@ -317,10 +401,16 @@ async function playlistRoute(request, env, ctx, platform, path, url) {
+   if (request.method === 'GET' && path === '/user') {
+     if (!meta.library) return fail(NO_LIBRARY_MESSAGE, 403);
+     const cookie = await decryptCookie(env, user);
+-    const result = await adapter(platform).getUserPlaylists(user.platform_user_id, cookie);
+-    const all = Array.isArray(result.playlists) ? result.playlists : [];
+     const limit = numberParam(url.searchParams.get('limit'), 30, 100) || 30;
+     const offset = numberParam(url.searchParams.get('offset'), 0, 100000);
++    if (platform === 'qq') {
++      const page = user.platform_user_id.startsWith('qplay:')
++        ? await qplay.lists(env.AMETO_QQ_QPLAY, clientIp(request), user.platform_user_id, cookie, offset, limit)
++        : await qqmusic.getUserPlaylists(user.platform_user_id, cookie, offset, limit);
++      return json({ success: true, data: page.playlists, total: page.count, more: page.hasMore });
++    }
++    const result = await adapter(platform).getUserPlaylists(user.platform_user_id, cookie);
++    const all = Array.isArray(result.playlists) ? result.playlists : [];
+     return json({ success: true, data: all.slice(offset, offset + limit), total: result.count ?? all.length });
+   }
+ 

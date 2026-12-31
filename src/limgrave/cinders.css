@@ -1,0 +1,150 @@
+/* Worn brass and dark edges at both inventory and HUD scales. */
+#game .oath-sigil {
+  display: inline-block;
+  flex: none;
+  align-self: center;
+  width: 1.13em;
+  height: 1.13em;
+  margin: 0 0.12em;
+  vertical-align: -0.18em;
+  background-image: url('./reliquary/sigils.png');
+  background-size: 400% 300%;
+  background-repeat: no-repeat;
+  image-rendering: auto;
+  filter: drop-shadow(0 1px 1px #100b09);
+}
+#game .cards .gift em {
+  background: radial-gradient(ellipse, #b898582e, transparent 74%);
+  border-color: transparent;
+  overflow: visible;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+#game .cards .gift .oath-sigil {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  margin: 0;
+  filter: drop-shadow(0 3px 3px #0b0608bf);
+}
+#game .cards .gift:hover .oath-sigil,
+#game .cards .gift:focus-visible .oath-sigil {
+  filter: drop-shadow(0 0 5px #e5b86a60) brightness(1.12);
+}
+#game .traits b .oath-sigil {
+  margin-right: 0.44em;
+}
+#game #hud .oath-sigil {
+  margin: 0 0.04em;
+}
+@media (max-width: 760px) {
+  #game #hud .oath-sigil {
+    width: 1em;
+    height: 1em;
+  }
+}
+
+/* Keep the lever hit box, drum pitch and the recorded stop positions. */
+#game .fortune .machine {
+  border: 1px solid #c7a461;
+  background:
+    linear-gradient(95deg, #452e1d88, transparent 16%, #a7814814 42%, transparent 62%, #482e1e55),
+    linear-gradient(#30261f, #191615 33%, #36261b 84%, #261e19);
+  box-shadow:
+    0 0 0 0.12em #130f10,
+    0 0 0 0.16em #957749,
+    inset 0 0 0 0.17em #130f11,
+    inset 0 0 0 0.21em #826039,
+    0 0.48em 1.3em #080509ab;
+}
+#game .fortune .bulbs {
+  background:
+    linear-gradient(transparent 46%, #a0814f 47% 53%, transparent 54%) center/100% 100% no-repeat,
+    radial-gradient(circle, #ffdf99 0 0.065em, #694425 0.085em 0.147em, transparent 0.157em) center/1.74em
+      100%;
+  height: 0.83em;
+}
+#game .fortune .reels {
+  background: linear-gradient(#362b20, #b09055 48%, #423019);
+  border: 1px solid #130f12;
+  box-shadow:
+    0 1px #a07a47,
+    0 -1px #866540;
+  gap: 0.09em;
+}
+#game .fortune .reel {
+  background:
+    radial-gradient(ellipse at 50% 46%, #9a754139, transparent 61%),
+    linear-gradient(#060509, #241d19 31%, #393126 50%, #211a18 72%, #0b090d);
+  box-shadow: inset 0 0 0.4em #100a0a;
+}
+#game .fortune .reel::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0c0909bd, transparent 16%, transparent 84%, #090509c9);
+}
+#game .fortune .reel .oath-sigil {
+  display: block;
+  aspect-ratio: 1;
+  width: 72%;
+  height: auto;
+  margin: 0;
+  filter: drop-shadow(0 2px 2px #0b0608df);
+}
+#game .fortune.settled .reel .oath-sigil {
+  width: 61%;
+}
+#game .fortune .reel.landed {
+  box-shadow:
+    inset 0 0 0 1px #b19357,
+    inset 0 0 1.3em #7b603950;
+}
+#game .fortune .machine.triple .reel {
+  box-shadow: inset 0 0 0.69em #efb445bd;
+}
+#game .fortune .machine.triple .reel .oath-sigil {
+  filter: brightness(1.28) drop-shadow(0 0 4px #e79435ac);
+}
+#game .fortune .lever:before {
+  background: linear-gradient(#cbaa69, #4c3323 34%, #76502b 65%, #211610);
+  border: 1px solid #957047;
+}
+#game .fortune .lever i {
+  background: linear-gradient(90deg, #433423, #e1c991 36%, #966734 70%, #271911);
+  box-shadow: 0 0 0 1px #0a0708;
+}
+#game .fortune .lever i:after {
+  background: radial-gradient(circle at 36% 25%, #ffe2af, #b75d47 17%, #83282a 40%, #3f161e 69%, #bb7350);
+  border: 0.12em solid #cead69;
+  box-shadow:
+    0 0 0 1px #27191a,
+    0 2px 5px #120c10;
+}
+#game .fortune .lever:hover i:after,
+#game .fortune .lever.ready i:after {
+  box-shadow: 0 0 0.72em #e8ae67;
+}
+#game .option .oath-sigil {
+  width: 1.6em;
+  height: 1.6em;
+  margin-right: 0.27em;
+}
+#game .fortune #roll-result > strong {
+  color: #f4d692;
+}
+
+#game .weapon-name span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.67em;
+}
+#game .weapon-name .load-count {
+  font-style: normal;
+  color: #dbcca9;
+  white-space: nowrap;
+}

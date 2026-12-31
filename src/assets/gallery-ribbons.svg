@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 800" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="foil" x2=".95" y2=".38">
+      <stop stop-color="#6de3f1"/><stop offset=".52" stop-color="#b8b3ff"/><stop offset="1" stop-color="#ffb9dd"/>
+    </linearGradient>
+    <pattern id="screen" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.45" fill="#a498e2" opacity=".44"/>
+    </pattern>
+  </defs>
+  <path d="M-60 72h508L202 495h-508ZM1107 0h458l-130 224H977Z" fill="url(#foil)" opacity=".38"/>
+  <path d="M0 176h391l-87 149H0ZM1440 79h-404l-18 31h422Z" fill="url(#foil)" opacity=".9"/>
+  <path d="M0 178h175L0 478ZM1440 514h-72l-136 235h208Z" fill="url(#screen)"/>
+  <path d="M0 24h282l-11 18H0ZM1440 339h-89l-145 249h234ZM0 677h221l-56 97H0Z" fill="url(#foil)" opacity=".3"/>
+  <path d="M0 540 275 65h214M1440 211h-411l124-215M1440 265h-45l-184 317M0 739h221l57-98" stroke="#a3bef3" stroke-width="1.3"/>
+  <path d="M0 600 92 442h22L22 600ZM1351 231 1440 78v38l-67 115Z" fill="url(#foil)"/>
+  <path d="m448 31-14 23m29-23-14 23m29-23-14 23M132 631l-13 22m28-22-13 22m28-22-13 22" stroke="#b6a5f4" stroke-width="9"/>
+</svg>

@@ -1,0 +1,130 @@
+#game .panel.caravan.shelves {
+  width: min(34em, 96vw);
+}
+#game .caravan .trader-portrait {
+  width: 1.91em;
+  height: 1.91em;
+  margin: -0.16em 0.57em -0.16em 0;
+  border: 1px solid #c9a666;
+  border-radius: 50%;
+  background: radial-gradient(#83603d, #221820 75%);
+  box-shadow: 0 0 0 2px #1a1415, 0 0 0 3px #9b795372;
+  vertical-align: middle;
+  image-rendering: pixelated;
+}
+#game .caravan .trade-funds,
+#game .caravan .trade-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  color: #d8c8aa;
+  line-height: 1.35;
+}
+#game .caravan .trade-funds b {
+  color: #f5d394;
+  font-size: 1.13em;
+}
+#game .caravan .trade-list {
+  display: grid;
+  gap: 0.35em;
+  width: 100%;
+}
+#game .trade-list .option {
+  width: 100%;
+  padding: 0.52em 0.75em;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.85em;
+  text-align: left;
+  line-height: 1.4;
+  color: #f0dfc3;
+  font-size: 1em;
+}
+#game .trade-list small {
+  display: block;
+  font-size: 0.85em;
+  margin: 0;
+  color: #c0b8a4;
+}
+#game .trade-list b {
+  font-weight: normal;
+  color: #e6be7e;
+}
+#game .trade-list .short {
+  color: #ef9286;
+}
+#game .trade-list .option:disabled {
+  opacity: 0.6;
+}
+#game .trade-icon {
+  display: grid;
+  place-items: center;
+  width: 2.85em;
+  height: 2.85em;
+  background: radial-gradient(#755f3773, #191213cc);
+  border: 1px solid #bc996d54;
+  color: #f4ca78;
+}
+#game .trade-icon.trade-somber {
+  background: radial-gradient(#aac5ed66, #191f2fcc);
+  color: #c3d5f4;
+}
+#game .trade-icon.trade-regular {
+  color: #c5b299;
+}
+#game .trade-icon > * {
+  width: 80%;
+  height: 80%;
+}
+#game .caravan .trade-actions {
+  gap: 0.6em;
+}
+#game .trade-actions .option,
+#game .caravan .trade-leave {
+  flex: 1;
+  min-height: max(2.7em, 40px);
+  padding: 0.4em;
+}
+#game .caravan .trade-leave {
+  width: min(13em, 100%);
+}
+#game .trade-lot {
+  display: grid;
+  justify-items: center;
+  gap: 0.75em;
+  padding-block: 1em;
+}
+#game .trade-lot .trade-icon {
+  font-size: 1.75em;
+}
+#game .caravan .trade-lot b {
+  font-size: 1.25em;
+  color: #f0d59a;
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #game .panel.caravan.shelves {
+    width: min(96vw, 54em);
+    gap: 0.44em;
+  }
+  #game .trade-list .option {
+    padding: 0.3em 0.52em;
+    gap: 0.5em;
+  }
+  #game .caravan .trade-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 380px) {
+  #game .caravan .weapon-name small {
+    text-wrap: balance;
+  }
+  #game .trade-list .option {
+    gap: 0.55em;
+    padding: 0.51em;
+  }
+  #game .caravan .trade-actions {
+    flex-wrap: wrap;
+  }
+}

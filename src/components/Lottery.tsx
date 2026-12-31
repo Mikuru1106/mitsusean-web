@@ -1,245 +1,284 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Link } from 'react-router-dom';
-import Button from './Button';
-import { songs } from '../data/content';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
+import { FaHeart, FaPlay, FaStar } from 'react-icons/fa';
+import { FiArrowRight, FiArrowUpRight, FiBookOpen, FiHeart, FiX } from 'react-icons/fi';
+import { SiBilibili } from 'react-icons/si';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { profile } from '../data/content';
+import SectionHeading from './SectionHeading';
+import { asset } from '../lib/asset';
+import cloudCamera from '../assets/camera-cloud.webp';
+import { printPhoto } from '../lib/printPhoto';
 import { formatNum } from '../hooks/useBiliStats';
-import { useBiliVideoPool } from '../hooks/useBiliVideos';
+import { useBiliVideos } from '../hooks/useBiliVideos';
+import { albumKey, createPool, drawMemory, readAlbum, type Memory } from '../lib/memoryAlbum';
 import '../video-lottery.css';
 
-gsap.registerPlugin(ScrollTrigger);
+const smallScreen = '(max-width: 760px)';
+const watchUrl = (card: Memory) => 'https://www.bilibili.com/video/' + card.bvid;
 
-interface LotteryItem {
-  bvid: string;
-  title: string;
-  plays: number;
-  thumbnail: string;
+function Modal({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    el.showModal();
+    return () => el.close();
+  }, []);
+  return <dialog ref={ref} className="ga-dialog" aria-label={title}
+    onCancel={e => { e.preventDefault(); e.stopPropagation(); close(); }}
+    onClick={e => { if (e.target === e.currentTarget) close(); }}>
+    {children}
+  </dialog>;
 }
 
-/** 翻牌后停留多久再出结果 */
-const REVEAL_MS = 900;
+function Close({ close }: { close: () => void }) {
+  return <button type="button" className="ga-close" aria-label="关闭" onClick={close}><FiX /></button>;
+}
 
-function Player({ item, close }: { item: LotteryItem; close: () => void }) {
+function Cover({ card, lazy }: { card: Memory; lazy?: boolean }) {
+  const [failed, setFailed] = useState(false);
+  return <span className="ga-cover">
+    {card.thumbnail && !failed
+      ? <img src={card.thumbnail} loading={lazy ? 'lazy' : 'eager'} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
+      : <span className="ga-no-cover" aria-hidden="true"><FaStar /> MITSUSEAN <FaStar /></span>}
+  </span>;
+}
+
+function Favorite({ card, toggle }: { card: Memory; toggle: (card: Memory) => void }) {
+  return <button type="button" className="ga-fav" onClick={() => toggle(card)}
+    aria-label={card.favorite ? '取消收藏' : '收藏'} aria-pressed={card.favorite}>
+    {card.favorite ? <FaHeart /> : <FiHeart />}<span>{card.favorite ? '已收藏' : '收藏'}</span>
+  </button>;
+}
+
+type CardActions = { toggle: (card: Memory) => void; play: (card: Memory) => void; close: () => void };
+
+function Polaroid({ card, toggle, play, close, ref, printing }: CardActions & {
+  card: Memory; ref?: Ref<HTMLElement>; printing?: boolean;
+}) {
+  return <article className="ga-photo" ref={ref} data-kind={card.kind} data-printing={printing} inert={printing}>
+    <Close close={close} />
+    <button type="button" className="ga-watch" onClick={() => play(card)} aria-label={'播放 ' + card.title}>
+      <Cover card={card} />
+      <span className="ga-play"><FaPlay /></span>
+      <span className="ga-kind"><FaStar />{card.kind}</span>
+    </button>
+    <h3 title={card.title}>{card.title}</h3>
+    <div className="ga-meta">
+      <span>{card.publishedAt?.slice(0, 10).replaceAll('-', '.')}　{formatNum(card.plays)} 播放</span>
+      <a href={watchUrl(card)} target="_blank" rel="noreferrer">去 B 站 <FiArrowUpRight /></a>
+    </div>
+    <p className="ga-note">{card.note}</p>
+    <div className="ga-photo-actions">
+      <button type="button" className="ga-primary" onClick={() => play(card)}><FaPlay />立即播放</button>
+      <Favorite card={card} toggle={toggle} />
+    </div>
+  </article>;
+}
+
+function Album({ album, count, total, saved, close, toggle, play }: CardActions & {
+  album: Memory[]; count: number; total: number; saved: boolean;
+}) {
+  const [favorites, setFavorites] = useState(false);
+  const [inspecting, setInspecting] = useState<string>();
+  const selected = album.find(card => card.bvid === inspecting);
+  const liked = album.filter(card => card.favorite);
+  const items = favorites ? liked : album;
+  return <Modal title="我的收藏册" close={close}>
+    <section className="ga-album">
+      <header>
+        <h3><FiBookOpen /> 我的收藏册</h3>
+        <Close close={close} />
+      </header>
+      <p>已收集 {count} / {total}　·　{saved ? '仅保存在当前浏览器' : '无法保存，刷新后记录会丢失'}</p>
+      <progress value={count} max={total} aria-label="收集进度" />
+      <div className="ga-tabs">
+        <button type="button" aria-pressed={!favorites} onClick={() => setFavorites(false)}>拍摄记录 {album.length}</button>
+        <button type="button" aria-pressed={favorites} onClick={() => setFavorites(true)}>我的收藏 {liked.length}</button>
+      </div>
+      {items.length ? <ul className="ga-prints">
+        {items.map(card => <li key={card.bvid} data-kind={card.kind}>
+          <button type="button" className="ga-inspect" onClick={() => setInspecting(card.bvid)}>
+            <Cover card={card} lazy />
+            <strong title={card.title}>{card.title}</strong>
+            <small><FaStar />{card.kind}</small>
+          </button>
+          <Favorite card={card} toggle={toggle} />
+        </li>)}
+      </ul> : <div className="ga-empty">
+        <FiHeart />
+        {favorites ? '按下卡片上的爱心，把喜欢的回忆留在这里。' : '还没有照片，去拍一张试试吧！'}
+        <button type="button" className="ga-primary" onClick={close}>回到拍立得</button>
+      </div>}
+    </section>
+    {selected && <Modal title="回忆照片" close={() => setInspecting(undefined)}>
+      <Polaroid card={selected} toggle={toggle} play={play} close={() => setInspecting(undefined)} />
+    </Modal>}
+  </Modal>;
+}
+
+function Player({ card, close }: { card: Memory; close: () => void }) {
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && close();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [close]);
-
-  return (
-    <div className="lot-modal" role="dialog" aria-modal="true" aria-label={item.title} onClick={close}>
-      <div className="lot-modal-card" onClick={(event) => event.stopPropagation()}>
-        <div className="lot-modal-player">
-          <iframe
-            src={`https://player.bilibili.com/player.html?bvid=${item.bvid}&autoplay=1`}
-            title={item.title}
-            allow="autoplay; fullscreen"
-            allowFullScreen
-            scrolling="no"
-          />
-        </div>
-        <div className="lot-modal-info">
-          <div>
-            <p className="k">Draw result · ▶ {formatNum(item.plays)} plays</p>
-            <h3>{item.title}</h3>
-          </div>
-          <div className="lot-modal-actions">
-            <a href={`https://www.bilibili.com/video/${item.bvid}`} target="_blank" rel="noreferrer">
-              去 B 站观看
-            </a>
-            <button type="button" onClick={close}>
-              关闭
-            </button>
-          </div>
-        </div>
+    document.querySelectorAll<HTMLAudioElement>('#hero audio, #about audio').forEach(audio => audio.pause());
+  }, []);
+  return <Modal title={card.title} close={close}>
+    <div className="ga-player">
+      <iframe src={`https://player.bilibili.com/player.html?bvid=${card.bvid}&autoplay=1`}
+        title={card.title} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen />
+      <div><h3>{card.title}</h3>
+        <a href={watchUrl(card)} target="_blank" rel="noreferrer">去 B 站观看 <FiArrowUpRight /></a>
+        <Close close={close} />
       </div>
     </div>
-  );
+  </Modal>;
+}
+
+function SamplePrints() {
+  return <div className="ga-samples" aria-hidden="true">
+    <div className="ga-sample ga-sample-left">
+      <img src={asset('/images/poster/BV13Hhy6REHp.jpg')} alt="" loading="lazy" />
+      <span>2026.09.25</span>
+      <svg viewBox="0 0 60 46" fill="none">
+        <path d="M32 38C27 36 6 19 8 10s17-4 21 10C35 7 50 1 52 10S40 33 26 42" />
+      </svg>
+    </div>
+    <div className="ga-sample ga-sample-right">
+      <img src={asset('/images/poster/BV1h3Ej6yE4i.jpg')} alt="" loading="lazy" />
+      <span>2026.06.09</span>
+      <svg viewBox="0 0 60 46" fill="none">
+        <path d="M11 36 25 3l5 33L4 15l38 3L9 39m31-5 12-5m-13-1 6-7" />
+      </svg>
+    </div>
+  </div>;
 }
 
 export default function Lottery() {
-  const videoPool = useBiliVideoPool();
-  const pool = useMemo<LotteryItem[]>(
-    () =>
-      videoPool.videos.length
-        ? videoPool.videos.map((video) => ({
-            bvid: video.bvid,
-            title: video.title,
-            plays: video.plays,
-            thumbnail: video.thumbnail,
-          }))
-        : songs
-            .filter((song) => song.bvid)
-            .map((song) => ({
-              bvid: song.bvid,
-              title: song.title,
-              plays: song.plays,
-              thumbnail: song.thumbnail,
-            })),
-    [videoPool.videos],
-  );
-
-  const [busy, setBusy] = useState(false);
-  const [flipped, setFlipped] = useState(false);
-  const [spent, setSpent] = useState(false);
-  /** 当前这张牌的牌面（还没翻之前先换好） */
-  const [face, setFace] = useState<LotteryItem | null>(null);
-  const [selected, setSelected] = useState<LotteryItem | null>(null);
-  const [active, setActive] = useState<LotteryItem | null>(null);
-
-  const scope = useRef<HTMLElement>(null);
-  const last = useRef<string | null>(null);
-  const timers = useRef<number[]>([]);
+  const { key } = useLocation();
+  const navigate = useNavigate();
+  const curtain = useRef<HTMLDialogElement>(null);
+  const aboutState = { letterOrigin: key };
+  const videos = useBiliVideos();
+  const pool = useMemo(() => createPool(videos), [videos]);
+  const [album, setAlbum] = useState(readAlbum);
+  const [saved, setSaved] = useState(true);
+  const [albumOpen, setAlbumOpen] = useState(false);
+  const [active, setActive] = useState<Memory>();
+  const [pending, setPending] = useState<Memory>();
+  const [revealed, setRevealed] = useState(false);
+  const [mobile, setMobile] = useState(() => matchMedia(smallScreen).matches);
+  const camera = useRef<HTMLButtonElement>(null);
+  const paper = useRef<HTMLElement>(null);
+  const startX = useRef<number | null>(null);
+  const result = pending ?? (revealed ? album[0] : undefined);
+  const busy = !!pending;
+  const collected = new Set(album.map(card => card.bvid));
+  const count = pool.filter(v => collected.has(v.bvid)).length;
 
   useEffect(() => {
-    const list = timers.current;
-    return () => {
-      list.forEach((id) => window.clearTimeout(id));
-    };
+    const media = matchMedia(smallScreen);
+    const change = () => setMobile(media.matches);
+    media.addEventListener('change', change);
+    return () => media.removeEventListener('change', change);
   }, []);
 
-  useEffect(() => {
-    if (!scope.current) return;
-    const ctx = gsap.context(() => {
-      gsap.from(['.lot-table', '.lot-cta'], {
-        y: 24,
-        autoAlpha: 0,
-        duration: 0.9,
-        stagger: 0.1,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: scope.current, start: 'top 82%', once: true },
-      });
-    }, scope);
-    return () => ctx.revert();
+  const updateAlbum = useCallback((next: Memory[]) => {
+    setAlbum(next);
+    try {
+      localStorage.setItem(albumKey, JSON.stringify(next));
+      setSaved(true);
+    } catch { setSaved(false); }
   }, []);
-
-  const later = (fn: () => void, ms: number) => {
-    timers.current.push(window.setTimeout(fn, ms));
-  };
+  const toggle = (card: Memory) => updateAlbum(album.map(item => item.bvid === card.bvid
+    ? { ...item, favorite: !item.favorite } : item));
 
   const draw = () => {
-    if (busy || !pool.length) return;
-    setBusy(true);
-    setSelected(null);
-    setFlipped(false); // 先翻回牌背
-    setSpent(true); // 牌堆让开
-
-    const rest = pool.filter((item) => item.bvid !== last.current);
-    const chosen = rest[Math.floor(Math.random() * rest.length)] ?? pool[0];
-    last.current = chosen.bvid;
-
-    later(() => {
-      setFace(chosen);
-      setSpent(false);
-    }, 450);
-
-    later(() => setFlipped(true), 720);
-
-    later(() => {
-      setSelected(chosen);
-      setBusy(false);
-    }, 720 + REVEAL_MS);
+    if (startX.current !== null || !pool.length || !camera.current) return;
+    startX.current = camera.current.getBoundingClientRect().left;
+    setRevealed(false);
+    setPending(drawMemory(pool, album));
   };
 
+  useLayoutEffect(() => {
+    if (!pending || !camera.current || !paper.current || startX.current === null) return;
+    return printPhoto(camera.current, paper.current, startX.current, () => {
+      startX.current = null;
+      updateAlbum([pending, ...album.filter(card => card.bvid !== pending.bvid)]);
+      setPending(undefined);
+      setRevealed(true);
+    });
+  }, [pending, album, mobile, updateAlbum]);
+
+  const dismiss = () => {
+    startX.current = null;
+    setPending(undefined);
+    setRevealed(false);
+  };
+  const photo = result && <div className="ga-paper-path">
+    <Polaroid key={result.bvid} ref={paper} card={result} printing={busy}
+      close={dismiss} play={setActive} toggle={toggle} />
+  </div>;
+
   return (
-    <section id="lottery" className="video-lottery" ref={scope}>
+    <section id="lottery" className="video-lottery" aria-labelledby="ga-title">
       <div className="lot-wrap">
-        <header>
-          <p className="lot-eyebrow">Video Blind Box · Mitsusean</p>
-          <h2 className="lot-title">
-            PICK A <b>MEMORY</b>
-          </h2>
-          <p className="lot-lede">
-            每一张封面，都是一份随机掉落的心动。翻一张，看看今天抽到谁。
-          </p>
-        </header>
+        <SectionHeading id="ga-title" title="回忆" accent="拍立得" subtitle="Instant Memories" />
 
-        <div className="lot-table">
-          <div className={`lot-stack${spent ? ' is-spent' : ''}`} aria-hidden="true">
-            <i style={{ '--x': '-4rem', '--y': '1.875rem', '--r': '-11deg', '--s': 0.9 } as React.CSSProperties} />
-            <i style={{ '--x': '-2rem', '--y': '1rem', '--r': '-5.5deg', '--s': 0.95 } as React.CSSProperties} />
-            <i style={{ '--x': '2rem', '--y': '1rem', '--r': '5.5deg', '--s': 0.95 } as React.CSSProperties} />
-            <i style={{ '--x': '4rem', '--y': '1.875rem', '--r': '11deg', '--s': 0.9 } as React.CSSProperties} />
-          </div>
-
-          <div className="lot-deck">
-            <div className={`lot-card${flipped ? ' is-flipped' : ''}`}>
-              <div className="face back">
-                <div className="mark">水</div>
-                <small>MITSUsean · MEMORY</small>
-              </div>
-              <div className="face front">
-                {face?.thumbnail ? <img src={face.thumbnail} alt="" referrerPolicy="no-referrer" /> : null}
-                <div className="cap">{face?.title ?? ''}</div>
-              </div>
-            </div>
-          </div>
+        <div className="ga-stage" data-busy={busy} data-open={!!result && !mobile}>
+          <div className="ga-viewfinder" aria-hidden="true" />
+          <SamplePrints />
+          <button ref={camera} className="ga-camera" type="button" aria-busy={busy}
+            aria-label="云朵蓝拍立得，按下快门随机拍一张视频照片" onClick={draw} disabled={busy || !pool.length}>
+            <img src={cloudCamera} alt="" width="1536" height="1024" draggable={false} loading="lazy" />
+            <span className="ga-lens" />
+            <span className="ga-flash" />
+          </button>
+          {photo && (mobile ? <Modal title="刚拍的回忆照片" close={dismiss}>{photo}</Modal> : photo)}
         </div>
-
-        <div className="lot-cta">
-          <button type="button" className="lot-draw" onClick={draw} disabled={busy || !pool.length}>
-            {busy ? '翻牌中…' : selected ? '再抽一张' : '抽一张'}
-            <span>✦</span>
+        <div className="ga-actions">
+          <button className="ga-open" type="button" onClick={() => setAlbumOpen(true)} disabled={busy}>
+            <FiBookOpen /> 我的收藏册 <span>{count} / {pool.length}</span>
           </button>
         </div>
-
-        <article className={`lot-result${selected ? ' is-on' : ''}`} aria-live="polite">
-          {selected ? (
-            <>
-              <img src={selected.thumbnail} alt="" referrerPolicy="no-referrer" />
-              <div>
-                <p className="k">Draw result</p>
-                <h3>{selected.title}</h3>
-                <p className="plays">
-                  ▶ <b>{formatNum(selected.plays)}</b> 播放
-                </p>
-              </div>
-              <div className="lot-actions">
-                <a className="primary" href={`https://www.bilibili.com/video/${selected.bvid}`} target="_blank" rel="noreferrer">
-                  去 B 站
-                </a>
-                <button className="ghost" type="button" onClick={() => setActive(selected)}>
-                  在这里看
-                </button>
-              </div>
-            </>
-          ) : null}
-        </article>
-
-        <p className="lot-foot">
-          <span>
-            Pool /{' '}
-            {videoPool.source === 'snapshot'
-              ? `all uploads · updated ${videoPool.updatedAt?.slice(0, 10) ?? 'recent'}`
-              : 'featured fallback'}
-          </span>
-          <span>Sequence 02 — One card, one memory</span>
-        </p>
-
-        <div className="lot-letter">
+        <p className="sr-only" role="status">{pending ? '显影中' : result && `拍到了${result.kind}，${result.title}。已收集 ${count} 条视频`}</p>
+      </div>
+      <div className="lot-outro" id="letter">
+        <div className="lot-farewell">
+          <svg aria-hidden="true" viewBox="0 0 88 72" fill="none">
+            <g transform="rotate(-10 44 36)" stroke="#9580cf" strokeWidth="2.3" strokeLinejoin="round">
+              <rect x="12" y="16" width="63" height="44" rx="6" fill="#fff" />
+              <path d="M14 57 39 36q4-4 9 0l25 21" fill="#f5f1ff" />
+              <path d="m13 19 26 20q4 3 9 0l26-20q-2-3-6-3H19q-4 0-6 3Z" fill="#e4dcff" />
+              <path d="M44 47c-20-12-7-22 0-14 6-8 19 2 0 14Z" fill="#ff96bb" stroke="white" />
+            </g>
+            <path fill="#ffcc69" d="M80 33q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9"/>
+            <path fill="#b5a2ed" d="M9 3q1 9 9 10-8 1-9 10-1-9-9-10Q8 12 9 3"/>
+          </svg>
           <div>
-            <p className="k">№ 01 · A letter</p>
-            <span>Dear visitor,</span>
-            <h2>
-              thank you
-              <br />
-              for stopping by.
-            </h2>
-            <small>如果有任何建议或想说的话，欢迎通过社交平台联系。</small>
+            <h2>谢谢你来玩！</h2>
+            <p>给你留了一封信，放在「关于」里。</p>
           </div>
-          <div className="lot-letter-sign">
-            <Link to="/about">
-              <Button title="关于" containerClass="!bg-[#f1eefb] !text-[#3b3548]" />
-            </Link>
-            <a href="https://space.bilibili.com/17385659" target="_blank" rel="noreferrer">
-              <Button title="前往 B 站 →" containerClass="!bg-[#f1eefb] !text-[#3b3548]" />
-            </a>
-          </div>
+        </div>
+        <div className="lot-links">
+          <Link to="/about" state={aboutState} onClick={event => {
+            // 新标签页、辅助按键和减少动态效果模式走原来的链接。
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey ||
+                matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            event.preventDefault();
+            curtain.current?.showModal();
+          }}>关于 <FiArrowRight aria-hidden="true" /></Link>
+          <a href={profile.social.bilibili.url} target="_blank" rel="noopener noreferrer">
+            <SiBilibili aria-hidden="true" /> 前往 B 站 <FiArrowUpRight aria-hidden="true" />
+          </a>
         </div>
       </div>
 
-      {active ? <Player item={active} close={() => setActive(null)} /> : null}
+      <dialog ref={curtain} key={key} className="credits-curtain" aria-label="进入制作名单"
+        onAnimationEnd={event => {
+          if (event.currentTarget.open) void navigate('/about', { state: aboutState });
+        }} />
+
+      {albumOpen && <Album album={album} count={count} total={pool.length} saved={saved}
+        close={() => setAlbumOpen(false)} toggle={toggle} play={setActive} />}
+      {active && <Player card={active} close={() => setActive(undefined)} />}
     </section>
   );
 }

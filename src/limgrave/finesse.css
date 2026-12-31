@@ -1,0 +1,193 @@
+/* The rehearsal controls live in the same safe area as the minimap. */
+.journey-actions {
+  position: absolute;
+  display: grid;
+  justify-items: stretch;
+  right: 4.17em;
+  top: 6.4em;
+  width: 7.97em;
+  gap: 0.48em;
+}
+#hud .journey-actions button {
+  border: 1px solid #b4c4e07a;
+  background: #111733db;
+  color: #ffedc5;
+  box-shadow:
+    0 0 0 0.14em #090f21c2,
+    inset 0 2px #ffffff15;
+  padding: 0.48em 0.52em;
+  font-size: 0.85em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+}
+#hud .journey-actions button:hover,
+#hud .journey-actions button:focus-visible {
+  border-color: #ffca60;
+  color: #ffd776;
+  background: #353252ed;
+}
+#hud .journey-actions button .ico {
+  height: 1.12em;
+  width: 1.12em;
+}
+#hud .journey-actions kbd {
+  margin: 0;
+  font-size: 0.9em;
+}
+#hud.close-shot .atlas,
+#hud.close-shot .tip,
+#hud.close-shot .use,
+#hud.close-shot .potion,
+#hud.close-shot .spell,
+#hud.close-shot .guard,
+#hud.close-shot .transition-name {
+  display: none;
+}
+#hud.close-shot .journey-actions {
+  top: 1.15em;
+}
+#hud.close-shot .location {
+  color: #f6d78a;
+}
+#hud .streak,
+.journey-meter {
+  top: 6.15em;
+  right: 4.17em;
+  text-align: right;
+  width: 7.97em;
+  position: absolute;
+  color: #ffe5a1;
+  text-shadow:
+    0 2px 3px #08071a,
+    1px -1px #05081d,
+    -1px -1px #05081d;
+  transform-origin: right center;
+}
+#hud .streak b {
+  font-size: 1.7em;
+  color: #fffaf0;
+}
+#hud .streak.rush b {
+  color: #75ffff;
+}
+.journey-meter {
+  top: 8.31em;
+  background: #ffda81;
+  height: 0.14em;
+  box-shadow: 0 0 0.18em 0.1em #171128;
+}
+.journey-flash {
+  position: absolute;
+  font-size: 1.25em;
+  text-shadow:
+    1px 2px #100e2d,
+    -1px 1px #100e2d,
+    0 0 9px #1ca5cb;
+  color: #adfffb;
+  white-space: nowrap;
+  transform: translate(-50%, -75%);
+}
+.journey-arms {
+  display: grid;
+  gap: 0.64em;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 1em auto;
+}
+#game .journey-arms .option {
+  align-items: center;
+  display: grid;
+  padding: 0.75em;
+  gap: 0.78em;
+  grid-template-columns: 2.65em minmax(0, 1fr) 2em;
+  min-height: 6.55em;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.45;
+}
+#game .journey-arms .option .ico {
+  width: 2.15em;
+  height: 2.15em;
+  font-size: 1em;
+  margin: auto;
+}
+#game .journey-arms .option strong {
+  text-align: right;
+  white-space: nowrap;
+}
+.journey-arms .option small {
+  display: block;
+  margin-top: 0.3em;
+  font-size: 0.86em;
+  line-height: 1.5;
+  color: #bdc8df;
+}
+.journey-arms .option strong {
+  align-self: start;
+  font-size: 0.82em;
+  color: var(--gold);
+}
+.medals {
+  display: flex;
+  justify-content: center;
+  gap: 1.6em;
+  align-items: center;
+  margin: 0.8em 0;
+}
+.medals b {
+  font-size: 3.3em;
+  color: #ffde82;
+  text-shadow: 0 3px #9f572a;
+}
+.medals div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55em 1.1em;
+  font-size: 0.97em;
+}
+.medals span {
+  color: #9da4b9;
+}
+.medals .lit {
+  color: #ffdf8f;
+}
+@media (pointer: coarse) {
+  .journey-actions {
+    right: 4em;
+  }
+}
+@media (orientation: portrait) {
+  #hud .journey-actions {
+    width: 6.9em;
+    right: 1.1em;
+    top: 7.25em;
+  }
+  #hud.close-shot .journey-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    top: auto;
+    width: 92%;
+    bottom: 19%;
+    right: 4%;
+  }
+  #hud .journey-actions button {
+    font-size: 0.83em;
+    padding: 0.36em 0.57em;
+  }
+  #hud .streak,
+  .journey-meter {
+    right: 1em;
+  }
+  .journey-arms {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #game .journey-arms .option {
+    min-height: 0;
+    padding: 0.5em;
+  }
+}

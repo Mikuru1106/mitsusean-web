@@ -1,5 +1,7 @@
 import { FaEnvelope } from 'react-icons/fa';
-import { SiBilibili } from 'react-icons/si';
+import { FiArrowUp } from 'react-icons/fi';
+import { SiBilibili, SiTiktok } from 'react-icons/si';
+import { Link, useLocation } from 'react-router-dom';
 import { profile } from '../data/content';
 import { useBiliStats } from '../hooks/useBiliStats';
 
@@ -9,6 +11,25 @@ const socialIcons = [
 ];
 
 export default function Footer() {
+  const { pathname, search } = useLocation();
+  if (pathname !== '/') return <AboutFooter />;
+
+  return (
+    <footer className="letter-footer">
+      <div>
+        <p>Until next time. <span aria-hidden="true">♡</span>
+          <small>下次见面之前，也要天天开心哦。</small>
+        </p>
+        <nav aria-label="页尾导航">
+          <a href={profile.social.douyin.url} target="_blank" rel="noreferrer"><SiTiktok />抖音</a>
+          <Link to={{ search, hash: '#hero' }} state={{ glide: true }}>返回顶部<FiArrowUp /></Link>
+        </nav>
+      </div>
+    </footer>
+  );
+}
+
+function AboutFooter() {
   const stats = useBiliStats();
   const updated = stats.live
     ? `${stats.updated.slice(5, 16).replace('T', ' ')} 实时`

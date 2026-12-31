@@ -1,0 +1,99 @@
+/* 原生模态层可越过首页的滚动动画与固定导航，跳转前保持最后一帧。 */
+html:has(.room-curtain[open]) { overflow: hidden; }
+.room-curtain::backdrop { background: transparent; }
+.room-curtain[open] {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  text-align: center;
+  animation: room-depart 1.32s ease-out both;
+}
+@keyframes room-depart {
+  from { background-color: transparent; }
+  37% { background-color: var(--veil); }
+  to { background-color: var(--end); }
+}
+.room-wipe, .room-wipe i { position: absolute; inset: 0; }
+.room-mark {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+}
+.room-mark svg { overflow: visible; }
+.room-mark svg > :first-child {
+  animation: room-ink .56s .36s ease-out both;
+}
+@keyframes room-ink { from { stroke-dasharray: 0 180; } to { stroke-dasharray: 180 180; } }
+
+/* 逐渐合拢的暗门。中间的金线收束到游戏加载页相同的剑徽。 */
+.curtain-quest { --veil: #100c19c4; --end: #0e0c18; color: #fff0cc; }
+.curtain-quest .room-wipe {
+  background: radial-gradient(ellipse at 50% 47%, #28202b, #0e0c18 66%);
+  animation: room-gates .6s cubic-bezier(.5,0,.15,1) both;
+}
+@keyframes room-gates {
+  from { clip-path: polygon(0 0,0 0,0 100%,100% 100%,100% 0,100% 0,100% 100%,0 100%); }
+  to { clip-path: polygon(0 0,50% 0,50% 100%,50% 100%,50% 0,100% 0,100% 100%,0 100%); }
+}
+.curtain-quest .room-wipe i {
+  background: linear-gradient(transparent, #d18b33 27%, #fffbd0 50%, #d18b33 73%, transparent);
+  width: 2px;
+  margin: auto;
+  box-shadow: 0 0 16px 3px #ffba5680;
+  animation: room-ray .83s .14s ease-in-out both;
+}
+.curtain-quest .room-wipe i + i { rotate: 90deg; animation-delay: .27s; }
+@keyframes room-ray {
+  0% { scale: 0 0; opacity: 0; }
+  40% { scale: 1 1; opacity: .96; }
+  to { scale: .5 0; opacity: 0; }
+}
+.curtain-quest .room-mark {
+  translate: 0 -32px;
+  font: 600 24px/1.15 SimSun, serif;
+  letter-spacing: .24em;
+  animation: room-sigil .92s .32s ease-out both;
+}
+@keyframes room-sigil {
+  from { opacity: 0; transform: scale(1.35); }
+  50% { filter: drop-shadow(0 0 14px #ffb54d); opacity: 1; }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* 两张弧形书页依次掠过，再让发光的书签淡出到自习室底色。 */
+.curtain-study { --veil: #6b567f78; --end: #241d2b; color: #ffe3c7; }
+.curtain-study .room-wipe i {
+  inset: -55% -35%;
+  border-radius: 50% 0 0 50%;
+  background: linear-gradient(115deg, #fbe1c5 8%, #b5a6df 39%, #76619c);
+  animation: room-leaf .77s cubic-bezier(.52,.03,.14,1) both;
+}
+.curtain-study .room-wipe i + i {
+  background: #241d2b;
+  animation-delay: .12s;
+}
+@keyframes room-leaf { from { transform: translateX(90%) rotate(14deg); } to { transform: none; } }
+.curtain-study .room-mark {
+  font: italic clamp(1.7rem, 3vw, 2.65rem)/1.2 Georgia, serif;
+  animation: room-book .98s .33s ease both;
+}
+.curtain-study .room-mark svg {
+  color: #ffd4f4;
+  filter: drop-shadow(0 0 .55rem #f4b4e486);
+}
+@keyframes room-book {
+  from { opacity: 0; translate: 0 18px; }
+  35%, 69% { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 0 -7px; }
+}
