@@ -85,7 +85,7 @@
   letter-spacing: .045em;
   -webkit-text-stroke: .018em;
 }
-.letter-copy h2::after, .letter-highlight::before {
+.letter-copy h2::after {
   content: '';
   position: absolute;
   inset: auto -.12em -.02em;
@@ -95,18 +95,36 @@
   clip-path: polygon(0 19%, 13% 11%, 34% 15%, 73% 6%, 96% 0, 100% 13%, 99% 40%, 100% 68%, 96% 88%, 55% 78%, 14% 99%, 1% 93%, 2% 61%);
   rotate: -.9deg;
 }
-.letter-highlight { position: relative; isolation: isolate; }
-.letter-highlight::before {
-  background: #ffe2ac;
-  height: .38em;
+.letter-handwriting {
+  position: relative;
+  height: calc(11 * var(--rule));
+  overflow: hidden;
+  mix-blend-mode: multiply;
 }
-.letter-copy p + p { margin-top: var(--rule); }
-.letter-copy .letter-goodbye {
-  font-size: 1.22em;
-  line-height: 1.41;
-  margin-top: 1.41em;
-  color: #a54956;
-  -webkit-text-stroke: .02em;
+.letter-handwriting::before {
+  content: '';
+  position: absolute;
+  left: 34%;
+  width: 47%;
+  bottom: 18.5%;
+  height: .38em;
+  background: #ffe2ac;
+  clip-path: polygon(1% 17%, 35% 0, 99% 12%, 100% 86%, 61% 98%, 0 90%);
+  rotate: .8deg;
+}
+/* Frame the handwritten area of the original photograph on eleven ruled lines. */
+.letter-handwriting img {
+  position: absolute;
+  max-width: none;
+  left: -9.3%;
+  top: -56.8%;
+  width: 122.6%;
+  height: 184.7%;
+  transform-origin: center 31%;
+  transform: skewX(-3.4deg);
+  filter: grayscale(1) brightness(1.4) contrast(2);
+  mix-blend-mode: multiply;
+  opacity: .84;
 }
 .letter-signature {
   display: flex;

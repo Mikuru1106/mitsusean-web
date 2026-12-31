@@ -1,5 +1,6 @@
 import { PaperEnvelope } from './VideoLetter';
 import portrait from '../assets/zhichen-sketch.webp';
+import handwriting from '../assets/letter-handwriting.jpg';
 import '../memory-letter.css';
 
 const strokes = [
@@ -101,10 +102,10 @@ export default function MemoryLetter(props: LetterProps) {
       <article id="letter" className="letter-sheet" aria-labelledby="letter-title">
         <div className="letter-copy">
           <h2 id="letter-title">致偶然来到这里的你</h2>
-          <p>谢谢你愿意花一点时间，<br />看看这个关于小安的小小世界。</p>
-          <p>或许是因为一首歌，<br />一段视频，或是某个偶然的瞬间，<br />我们在这里相遇了。</p>
-          <p>希望下一次见面的时候，<br />你也在做着<span className="letter-highlight">自己喜欢的事情</span>。</p>
-          <p className="letter-goodbye">那么，下次再见啦。</p>
+          <div className="letter-handwriting">
+            <img src={handwriting} loading="lazy" decoding="async"
+              alt="谢谢你愿意花一点时间，看看这个关于小安的小小世界。或许是因为一首歌，一段视频，或是某个偶然的瞬间，我们在这里相遇了。希望下一次再见面的时候，你也在做着自己喜欢的事情。那么，下次再见。" />
+          </div>
           <div className="letter-signature"><span aria-hidden="true">♡</span> FOR MITSUSEAN</div>
         </div>
         <Keepsake {...props} />
