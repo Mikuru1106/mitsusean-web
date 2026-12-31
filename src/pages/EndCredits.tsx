@@ -2,7 +2,18 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { FiChevronsRight } from 'react-icons/fi';
 import '../end-credits.css';
 
-const models = ['GPT', 'Claude', 'Gemini', 'DeepSeek', 'Qwen', 'Kimi', '豆包', 'GLM'];
+const models = [
+  'GPT-6.3 Astra',
+  'Claude Opus 5.5',
+  'GLM-5.1',
+  'GLM-5.3',
+  'GLM-5.3 Flash',
+  'Qwen-3.6',
+  'DeepSeek-V4-Pro',
+  'DeepSeek-V4.1-Flash',
+  'Kimi-k3.1',
+  'Gemini 4 Neon',
+];
 
 export default function EndCredits({ onFinish }: { onFinish: () => void }) {
   const skip = useRef<HTMLButtonElement>(null);
@@ -30,6 +41,7 @@ export default function EndCredits({ onFinish }: { onFinish: () => void }) {
             <h2>特别鸣谢<span lang="en">AI MODELS</span></h2>
           </header>
           <ul>{models.map(model => <li key={model}>{model}</li>)}</ul>
+          <p className="credits-creator"><span>网站制作</span>知辰</p>
         </div>
       </div>
       <div className="credits-fin" aria-hidden="true" lang="fr">Fin.</div>

@@ -24,7 +24,7 @@ html:has(.end-credits) {
   background: #000;
 }
 .end-credits {
-  --roll-duration: 19.3s;
+  --roll-duration: 22.7s;
   --runtime: calc(var(--roll-duration) + 4.2s);
   --gold: #e0b398;
   --song: 'Songti SC', STSong, SimSun, serif;
@@ -60,7 +60,7 @@ html:has(.end-credits) {
   align-content: start;
   justify-items: center;
 }
-.credits-roll p {
+.credits-roll header p {
   color: var(--gold);
   font: 500 clamp(10px, 1.38svh, 16px)/1.2 Georgia, serif;
   letter-spacing: .42em;
@@ -95,6 +95,21 @@ html:has(.end-credits) {
   font-size: clamp(21px, min(4.8svh, 8.6vw), 56px);
   letter-spacing: .045em;
   line-height: 1.15;
+}
+.credits-creator {
+  display: grid;
+  place-content: center;
+  gap: 1svh;
+  height: 17svh;
+  font: 400 clamp(22px, 4.8svh, 56px)/1.2 var(--song);
+  letter-spacing: .18em;
+  text-indent: .18em;
+}
+.credits-creator span {
+  color: var(--gold);
+  font-size: clamp(13px, 2svh, 23px);
+  letter-spacing: .3em;
+  text-indent: .3em;
 }
 .credits-fin {
   font: italic clamp(48px, 9svh, 102px)/1 'Times New Roman', serif;
@@ -169,13 +184,19 @@ html:has(.end-credits) {
   .credits-roll h1 { margin-block: 1.2svh 2.2svh; }
   .credits-roll header { height: max(25svh, 5.5rem); }
 }
+@media (max-aspect-ratio: 1/1) {
+  /* Long model names need a clear lane above the skip button. */
+  .credits-aperture { bottom: calc(max(env(safe-area-inset-bottom), 3.8svh) + 3.5rem); }
+}
 @media (prefers-reduced-motion: reduce) {
   .end-credits { --runtime: 11s; }
   .zc-story[data-after-credits] .zc-prologue::after { animation-duration: .3s; }
   .credits-aperture { display: grid; align-items: center; mask: none; }
   .credits-roll, .credits-skip::after { animation: none; }
-  .credits-roll { padding-bottom: 7svh; }
-  .credits-roll header { height: 22svh; }
-  .credits-roll li { height: 7.3svh; }
+  .credits-roll { padding-bottom: 0; }
+  .credits-roll header { height: max(19svh, 4.8rem); }
+  .credits-roll h1 { margin-block: 1.2svh 2svh; }
+  .credits-roll li { height: 5.1svh; font-size: min(4.25svh, 8.6vw, 51px); }
+  .credits-creator { height: 13svh; font-size: clamp(17px, 4svh, 46px); }
   .credits-fin { display: none; }
 }

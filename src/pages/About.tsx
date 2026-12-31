@@ -12,10 +12,7 @@ import { useStoryMotion } from './useStoryMotion';
 import '../about.css';
 
 const portrait = asset('/images/about-bilibili-107542.jpg');
-// The temporary PV is only available on the local dev server.
-const previewVideo = import.meta.env.DEV && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
-  ? asset('/outputs/mitsusean-pv/preview15/MITSUSEAN-15s.mp4')
-  : undefined;
+const letterVideo = asset('/video/zhichen-letter.mp4');
 const records = [
   {
     year: 2022, art: 'neri.jpg', event: 'MALODY 4K NERI CUP #1', result: 'Champion',
@@ -166,11 +163,11 @@ function AboutStory({ afterCredits }: { afterCredits: boolean }) {
       <Achievements open={() => setShowCertificate(true)} />
       <section className="zc-letter" aria-labelledby="letter-title">
         <Chapter n="03" title="LETTER" />
-        <MemoryLetter onPlay={previewVideo ? setVideoTrigger : undefined} />
+        <MemoryLetter onPlay={setVideoTrigger} />
         <Link className="zc-home" to="/#hero"><FiArrowLeft />返回首页</Link>
       </section>
       {showCertificate && <Certificate close={() => setShowCertificate(false)} />}
-      {previewVideo && videoTrigger && <VideoLetter src={previewVideo} trigger={videoTrigger} close={() => setVideoTrigger(null)} />}
+      {videoTrigger && <VideoLetter src={letterVideo} trigger={videoTrigger} close={() => setVideoTrigger(null)} />}
     </>}
   </div>;
 }
