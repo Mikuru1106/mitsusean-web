@@ -209,7 +209,7 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.letter-souvenir:has(button) .letter-postmark { opacity: .65; }
+.letter-souvenir .letter-postmark { opacity: .65; }
 
 .letter-postscript {
   position: absolute;
@@ -225,30 +225,25 @@
   line-height: 1.35;
   letter-spacing: .035em;
   white-space: nowrap;
-  cursor: pointer;
   rotate: -3deg;
 }
-.postscript-action {
+.postscript-status {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: .48em;
-  padding: .4em .93em .43em .82em;
-  background: url('./assets/letter-grain.svg'), #ac4555;
-  color: #fffaf1;
+  gap: .45em;
+  color: #a54956;
   font-size: max(14px, .91em);
   letter-spacing: .065em;
-  -webkit-text-stroke: .015em;
-  clip-path: polygon(1% 6%, 28% 3%, 65% 4%, 97% 0, 100% 4%, 99% 20%, 100% 55%, 99% 70%, 100% 94%, 97% 97%, 58% 96%, 20% 99%, 0 96%, 1% 67%, 0 38%);
 }
-.postscript-action svg { width: 1em; height: 1em; }
-.letter-postscript:is(:hover, :focus-visible) .postscript-action { background-color: #8e3147; }
-.letter-postscript:active .postscript-action { background-color: #77273b; }
+.postscript-status::before {
+  content: '';
+  width: .48em;
+  height: .48em;
+  border-radius: 50%;
+  background: currentColor;
+}
 
 @media (prefers-reduced-motion: no-preference) {
-  .postscript-action { transition: background-color .2s, transform .2s; }
-  .letter-postscript:is(:hover, :focus-visible) .postscript-action { transform: translateY(-2px) scale(1.04); }
-  .letter-postscript:active .postscript-action { transform: scale(.98); }
   .letter-video-link { transition: rotate .3s, translate .3s; }
   .letter-video-link:is(:hover, :focus-visible) { rotate: -4deg; translate: 0 -5%; }
 }

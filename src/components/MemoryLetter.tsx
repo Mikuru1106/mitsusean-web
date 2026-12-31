@@ -1,4 +1,3 @@
-import { PaperEnvelope } from './VideoLetter';
 import portrait from '../assets/zhichen-sketch.webp';
 import handwriting from '../assets/letter-handwriting.jpg';
 import '../memory-letter.css';
@@ -23,25 +22,7 @@ function Autograph() {
   );
 }
 
-type PlayVideo = (trigger: HTMLButtonElement) => void;
-type LetterProps = { onPlay?: PlayVideo; envelope?: boolean };
-
-function VideoPostscript({ onPlay }: { onPlay: PlayVideo }) {
-  return (
-    <button className="letter-postscript" type="button" aria-haspopup="dialog"
-      onClick={event => onPlay(event.currentTarget)}>
-      <span>想和你聊聊这个网站</span>
-      <span className="postscript-action">
-        <svg viewBox="0 0 20 20" aria-hidden="true">
-          <path d="M4 2Q4 1 5.6 2L18 9Q19.5 10 18 11L5.5 18Q4 19 4 17.5Z" fill="currentColor" />
-        </svg>
-        点击播放视频
-      </span>
-    </button>
-  );
-}
-
-function Keepsake({ onPlay, envelope }: LetterProps) {
+function Keepsake() {
   return (
     <div className="letter-souvenir">
       <div className="letter-portrait">
@@ -49,14 +30,10 @@ function Keepsake({ onPlay, envelope }: LetterProps) {
         <Autograph />
       </div>
       <Postmark />
-      {onPlay && !envelope && <VideoPostscript onPlay={onPlay} />}
-      {onPlay && envelope && (
-        <button className="letter-video-link" type="button" onClick={event => onPlay(event.currentTarget)}
-          aria-label="打开视频信" aria-haspopup="dialog">
-          <PaperEnvelope />
-          <span className="letter-tap" aria-hidden="true" />
-        </button>
-      )}
+      <div className="letter-postscript">
+        <span>想和你聊聊这个网站</span>
+        <span className="postscript-status">视频录制中</span>
+      </div>
     </div>
   );
 }
@@ -96,7 +73,7 @@ function Postmark() {
   );
 }
 
-export default function MemoryLetter(props: LetterProps) {
+export default function MemoryLetter() {
   return (
     <div className="letter-desk">
       <article id="letter" className="letter-sheet" aria-labelledby="letter-title">
@@ -108,7 +85,7 @@ export default function MemoryLetter(props: LetterProps) {
           </div>
           <div className="letter-signature"><span aria-hidden="true">♡</span> FOR MITSUSEAN</div>
         </div>
-        <Keepsake {...props} />
+        <Keepsake />
         <svg className="letter-flight" aria-hidden="true" fill="none" viewBox="0 0 220 100" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.3">
           <path strokeDasharray="5 7" d="M3 36c34 61 123 50 109 15-10-26-64 13-27 33 28 15 63-10 78-35" />
           <g transform="translate(163 49)">
